@@ -1,0 +1,81 @@
+{
+  "duration_seconds": 62.083333333333336,
+  "frames": 1490,
+  "fps": 24,
+  "bytes": 2425296,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "language": "fr-FR",
+  "voice": {
+    "engine": "piper-tts",
+    "version": "1.8.0",
+    "voice": "fr_FR-siwis-medium",
+    "files": [
+      {
+        "file": "fr_FR-siwis-medium.onnx",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+        "sha256": "641d1ab097da2b81128c076810edb052b385decc8be3381814802a64a73baf99"
+      },
+      {
+        "file": "fr_FR-siwis-medium.onnx.json",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+        "sha256": "39479916c2db192b5ac9764daddd0c744d83e023ad890c6976c0633ae4df8959"
+      }
+    ],
+    "audio_sha256": "aa20e922b122aea6bd9991a8276b43639a09a770a0377c603d85110f5bbd3112",
+    "evidence_file": "exports/live-ai-check.json",
+    "explanatory_reconstruction": true
+  },
+  "scenes": [
+    {
+      "id": "intro",
+      "start": 0,
+      "end": 8.602902494331065
+    },
+    {
+      "id": "classical",
+      "start": 8.602902494331065,
+      "end": 17.57732426303855
+    },
+    {
+      "id": "mutation",
+      "start": 17.57732426303855,
+      "end": 27.00453514739229
+    },
+    {
+      "id": "ai",
+      "start": 27.00453514739229,
+      "end": 39.491020408163266
+    },
+    {
+      "id": "protection",
+      "start": 39.491020408163266,
+      "end": 53.904761904761905
+    },
+    {
+      "id": "closing",
+      "start": 53.904761904761905,
+      "end": 62.066485260770975
+    }
+  ],
+  "subtitle_count": 14,
+  "checks": [
+    "six scènes rendues sans débordement",
+    "sous-titres identiques au script",
+    "mouvement réduit vérifié",
+    "lecture audio et pause au clavier vérifiées",
+    "déplacement dans la chronologie vérifié",
+    "aucune erreur JavaScript"
+  ],
+  "human_listening_required": true,
+  "media": {
+    "duration_seconds": 62.083333,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "mean_volume_db": -19.4,
+    "peak_volume_db": -2.5,
+    "decoded_without_errors": true
+  }
+}

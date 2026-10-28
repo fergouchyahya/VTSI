@@ -15,3 +15,7 @@
 Aucun dessin, personnage, logo, capture ou morceau de musique officiel de Cowboy Bebop n’est utilisé. La direction est une inspiration jazz-noir rétrofuturiste originale, Cowboy Bebop-inspired, combinée aux caractéristiques du bureau lavande fourni. Pas d’image de stock ni d’asset obtenu par génération raster. Le navigateur sert toutes les polices localement.
 
 Les autres dépendances et leurs licences restent celles des paquets verrouillés par package-lock.json et demo/backend/uv.lock. Les sources documentaires sont paraphrasées et attribuées ; aucune page fournisseur n’est embarquée comme visuel.
+
+## Film explicatif français
+
+`assets/animation/narration-fr.mp3` : nouvelle narration synthétisée localement avec Piper 1.8.0 et la voix [fr_FR-siwis-medium](https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD). La fiche indique CC BY 4.0 pour les données SIWIS : Junichi Yamagishi, Pierre-Edouard Honnet, Philip Garner, Alexandros Lazaridis, *The SIWIS French Speech Synthesis Database*, 2016, University of Edinburgh/CSTR, [DOI](https://doi.org/10.7488/ds/1705). Le moteur Piper est GPL-3.0-or-later ; moteur et modèle ne sont pas embarqués dans Git. Le texte de narration et les mouvements sont créés pour ce projet. Crédits, sources et méthode : [video/README.md](../video/README.md).

@@ -184,6 +184,7 @@ for folder in [
     ROOT / "notes",
     ROOT / "synthesis",
     ROOT / "demo",
+    ROOT / "video",
 ]:
     for document in folder.glob("*.md"):
         for _, url in re.findall(r"\[([^\]]+)\]\(([^)]+)\)", document.read_text()):

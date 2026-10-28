@@ -60,6 +60,12 @@ Sans uv, setup utilise `python3 -m venv` et `pip --require-hashes` avec requirem
 
 Le dialogue et ses horaires sont dans [demo/scenario-script.md](demo/scenario-script.md). Une opération verrouille la navigation et les mutations jusqu’à son résultat ou son timeout ; le serveur renvoie 409 en cas de concurrence. Les animations signalent l’attente et l’arrivée de résultats réels, sans pourcentage de progression estimé. Le réglage système de mouvement réduit les désactive.
 
+## Film explicatif en français
+
+Un essai animé d’environ une minute raconte les trois actes avec une voix neuronale française locale et des sous-titres : [voir le MP4](exports/bebop-explainer-fr.mp4). Après `make demo`, le lecteur avec pause et navigation est à **http://127.0.0.1:8000/presentation/animation.html**. C’est une reconstitution explicative ; la vidéo de secours de cinq minutes reste une capture réelle du laboratoire.
+
+Recherche des méthodes, script, crédits et retours à donner : [video/README.md](video/README.md). Pour régénérer : `make setup-animation`, puis `make animation-fr`. L’environnement Piper et la voix téléchargée sont optionnels, séparés des dépendances du laboratoire.
+
 ## Modèle local et secours
 
 Copier `.env.example` en `.env` si nécessaire. Configuration par défaut : `qwen2.5-coder:3b-instruct`, Ollama sur 127.0.0.1:11434, délai direct 120 s. Les modèles trouvés lors de l’inspection sont consignés dans [exports/verification.md](exports/verification.md). Aucun modèle n’est téléchargé automatiquement ; `ollama list` permet de choisir un modèle déjà disponible et OLLAMA_MODEL de le configurer.

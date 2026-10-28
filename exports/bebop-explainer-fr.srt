@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:04,586
+Cinq annonces. Une page qui change. Un serveur qui régule l’accès.
+
+2
+00:00:04,766 --> 00:00:07,773
+Voici l’expérience Bebop, en trois actes.
+
+3
+00:00:08,603 --> 00:00:13,131
+Acte un. Le programme repère les classes du HTML et extrait les champs.
+
+4
+00:00:13,311 --> 00:00:16,747
+La page est stable : les cinq annonces sont exactes.
+
+5
+00:00:17,577 --> 00:00:21,943
+Acte deux. Les annonces restent identiques, mais les balises changent.
+
+6
+00:00:22,123 --> 00:00:26,175
+Les anciens sélecteurs ne trouvent plus rien : zéro annonce extraite.
+
+7
+00:00:27,005 --> 00:00:30,592
+Le modèle reçoit le texte nettoyé et le schéma attendu.
+
+8
+00:00:30,772 --> 00:00:35,695
+Il associe le sens aux champs. Dans notre essai local, cinq annonces ont été validées.
+
+9
+00:00:35,875 --> 00:00:38,661
+Cette réussite ne garantit pas les autres pages.
+
+10
+00:00:39,491 --> 00:00:42,672
+Acte trois. Le serveur compte les requêtes.
+
+11
+00:00:42,852 --> 00:00:48,947
+Observer signale les dépassements sans bloquer. Protéger répond quatre cent vingt-neuf au-delà du seuil.
+
+12
+00:00:49,127 --> 00:00:53,075
+Une règle trop stricte peut aussi gêner un lecteur légitime.
+
+13
+00:00:53,905 --> 00:00:56,610
+Extraire ne signifie pas être autorisé.
+
+14
+00:00:56,790 --> 00:01:01,237
+Dans la démo, comparez les tableaux, puis ouvrez les vraies sorties brutes.

@@ -1,0 +1,178 @@
+{
+  "language": "fr-FR",
+  "duration": 62.066485260770975,
+  "scenes": [
+    {
+      "id": "intro",
+      "chapter": "DOSSIER 042 / PROLOGUE",
+      "title": "Une enquête en trois actes.",
+      "narration": [
+        "Cinq annonces. Une page qui change. Un serveur qui régule l’accès.",
+        "Voici l’expérience Bebop, en trois actes."
+      ],
+      "start": 0.0,
+      "end": 8.602902494331065
+    },
+    {
+      "id": "classical",
+      "chapter": "ACTE I / EXTRACTION",
+      "title": "La structure guide le programme.",
+      "narration": [
+        "Acte un. Le programme repère les classes du HTML et extrait les champs.",
+        "La page est stable : les cinq annonces sont exactes."
+      ],
+      "start": 8.602902494331065,
+      "end": 17.57732426303855
+    },
+    {
+      "id": "mutation",
+      "chapter": "ACTE II / LE CHANGEMENT",
+      "title": "Même contenu. Autres balises.",
+      "narration": [
+        "Acte deux. Les annonces restent identiques, mais les balises changent.",
+        "Les anciens sélecteurs ne trouvent plus rien : zéro annonce extraite."
+      ],
+      "start": 17.57732426303855,
+      "end": 27.00453514739229
+    },
+    {
+      "id": "ai",
+      "chapter": "ACTE II / ADAPTATION",
+      "title": "Le sens retrouve les champs.",
+      "narration": [
+        "Le modèle reçoit le texte nettoyé et le schéma attendu.",
+        "Il associe le sens aux champs. Dans notre essai local, cinq annonces ont été validées.",
+        "Cette réussite ne garantit pas les autres pages."
+      ],
+      "start": 27.00453514739229,
+      "end": 39.491020408163266
+    },
+    {
+      "id": "protection",
+      "chapter": "ACTE III / PROTECTION",
+      "title": "Qui peut encore passer ?",
+      "narration": [
+        "Acte trois. Le serveur compte les requêtes.",
+        "Observer signale les dépassements sans bloquer. Protéger répond quatre cent vingt-neuf au-delà du seuil.",
+        "Une règle trop stricte peut aussi gêner un lecteur légitime."
+      ],
+      "start": 39.491020408163266,
+      "end": 53.904761904761905
+    },
+    {
+      "id": "closing",
+      "chapter": "À VOUS / L’EXPÉRIENCE",
+      "title": "Extraire ≠ être autorisé.",
+      "narration": [
+        "Extraire ne signifie pas être autorisé.",
+        "Dans la démo, comparez les tableaux, puis ouvrez les vraies sorties brutes."
+      ],
+      "start": 53.904761904761905,
+      "end": 62.066485260770975
+    }
+  ],
+  "cues": [
+    {
+      "start": 0.0,
+      "end": 4.5859410430839,
+      "text": "Cinq annonces. Une page qui change. Un serveur qui régule l’accès."
+    },
+    {
+      "start": 4.765941043083901,
+      "end": 7.772925170068027,
+      "text": "Voici l’expérience Bebop, en trois actes."
+    },
+    {
+      "start": 8.602902494331065,
+      "end": 13.13079365079365,
+      "text": "Acte un. Le programme repère les classes du HTML et extrait les champs."
+    },
+    {
+      "start": 13.31079365079365,
+      "end": 16.74734693877551,
+      "text": "La page est stable : les cinq annonces sont exactes."
+    },
+    {
+      "start": 17.57732426303855,
+      "end": 21.94267573696145,
+      "text": "Acte deux. Les annonces restent identiques, mais les balises changent."
+    },
+    {
+      "start": 22.12267573696145,
+      "end": 26.174557823129252,
+      "text": "Les anciens sélecteurs ne trouvent plus rien : zéro annonce extraite."
+    },
+    {
+      "start": 27.00453514739229,
+      "end": 30.59201814058957,
+      "text": "Le modèle reçoit le texte nettoyé et le schéma attendu."
+    },
+    {
+      "start": 30.77201814058957,
+      "end": 35.694648526077096,
+      "text": "Il associe le sens aux champs. Dans notre essai local, cinq annonces ont été validées."
+    },
+    {
+      "start": 35.874648526077095,
+      "end": 38.661043083900225,
+      "text": "Cette réussite ne garantit pas les autres pages."
+    },
+    {
+      "start": 39.491020408163266,
+      "end": 42.67215419501134,
+      "text": "Acte trois. Le serveur compte les requêtes."
+    },
+    {
+      "start": 42.85215419501134,
+      "end": 48.94739229024943,
+      "text": "Observer signale les dépassements sans bloquer. Protéger répond quatre cent vingt-neuf au-delà du seuil."
+    },
+    {
+      "start": 49.12739229024943,
+      "end": 53.074784580498864,
+      "text": "Une règle trop stricte peut aussi gêner un lecteur légitime."
+    },
+    {
+      "start": 53.904761904761905,
+      "end": 56.60988662131519,
+      "text": "Extraire ne signifie pas être autorisé."
+    },
+    {
+      "start": 56.78988662131519,
+      "end": 61.236507936507934,
+      "text": "Dans la démo, comparez les tableaux, puis ouvrez les vraies sorties brutes."
+    }
+  ],
+  "evidence": {
+    "correct": 5,
+    "expected": 5,
+    "duration_ms": 86041,
+    "record": {
+      "id": "NC-001",
+      "titre": "Livraison de vinyles",
+      "secteur": "Port orbital",
+      "montant": 420,
+      "date": "2071-10-12"
+    }
+  },
+  "provenance": {
+    "engine": "piper-tts",
+    "version": "1.8.0",
+    "voice": "fr_FR-siwis-medium",
+    "files": [
+      {
+        "file": "fr_FR-siwis-medium.onnx",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+        "sha256": "641d1ab097da2b81128c076810edb052b385decc8be3381814802a64a73baf99"
+      },
+      {
+        "file": "fr_FR-siwis-medium.onnx.json",
+        "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+        "sha256": "39479916c2db192b5ac9764daddd0c744d83e023ad890c6976c0633ae4df8959"
+      }
+    ],
+    "audio_sha256": "aa20e922b122aea6bd9991a8276b43639a09a770a0377c603d85110f5bbd3112",
+    "evidence_file": "exports/live-ai-check.json",
+    "explanatory_reconstruction": true
+  }
+}

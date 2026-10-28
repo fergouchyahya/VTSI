@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 PY := demo/backend/.venv/bin/python
 RUFF := demo/backend/.venv/bin/ruff
-.PHONY: setup build presentation demo test test-backend test-e2e pdf check record-demo prepare-ai synthesis notes clean
+.PHONY: setup build presentation demo test test-backend test-e2e pdf check record-demo prepare-ai synthesis notes clean setup-animation animation-fr
 setup:
 	bash scripts/setup.sh
 build:
@@ -27,6 +27,11 @@ record-demo: build
 	node scripts/capture-demo.mjs
 prepare-ai:
 	$(PY) scripts/capture-inference.py
+setup-animation:
+	bash scripts/setup-animation.sh
+animation-fr:
+	output/animation-venv/bin/python scripts/narrate-animation.py
+	node scripts/render-animation.mjs
 notes:
 	$(PY) scripts/sync-notes.py
 synthesis:
