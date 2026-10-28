@@ -41,8 +41,8 @@ def test_mutation_preserves_records_but_breaks_selectors():
     "patch",
     [
         {"id": "https://external.test"},
-        {"montant_fictif": -1},
-        {"montant_fictif": "420"},
+        {"montant": -1},
+        {"montant": "420"},
         {"date": "demain"},
         {"secret": "x"},
     ],
@@ -147,6 +147,69 @@ async def test_all_scenarios_hit_http_middleware(client):
         assert (result["blocked"] > 0) == (scenario == "burst")
 
 
+async def test_scenario_metrics_exclude_concurrent_archive_visits(client):
+    import asyncio
+
+    await client.post("/api/prepare", json={"act": 3})
+    await client.post("/api/policy", json={"mode": "protect"})
+
+    async def archive_visits():
+        for _ in range(7):
+            await client.get("/archive")
+            await asyncio.sleep(0.03)
+
+    response, _ = await asyncio.gather(
+        client.post("/api/scenario", json={"scenario": "reader"}), archive_visits()
+    )
+    result = response.json()
+    assert result["requests"] == 3 and result["allowed"] == 3 and result["blocked"] == 0
+    assert result["statuses"] == [200, 200, 200]
+    assert len(result["events"]) == 3 and result["duration_ms"] > 0
+    assert all(event["run_id"] == result["run_id"] for event in result["events"])
+    assert [event["count"] for event in result["events"]] == [1, 2, 3]
+    status = (await client.get("/api/status")).json()
+    assert status["totals"]["requests"] == 10
+    assert status["last_scenario"] == result
+    assert (await client.get("/api/export")).json()["last_scenario"] == result
+
+
+async def test_export_keeps_history_beyond_the_status_preview(client):
+    for _ in range(85):
+        assert (await client.get("/lab/archive")).status_code == 200
+    status = (await client.get("/api/status")).json()
+    report = (await client.get("/api/export")).json()
+    assert status["totals"]["requests"] == report["totals"]["requests"] == 85
+    assert len(status["events"]) == 80 and len(report["events"]) == 85
+
+
+async def test_scenario_runs_remain_distinct_and_latest_result_is_cleared(client):
+    await client.post("/api/prepare", json={"act": 3})
+    await client.post("/api/policy", json={"mode": "protect"})
+    first = (await client.post("/api/scenario", json={"scenario": "reader"})).json()
+    second = (await client.post("/api/scenario", json={"scenario": "burst"})).json()
+    assert first["run_id"] != second["run_id"]
+    assert second["requests"] == 9 and second["allowed"] == 5 and second["blocked"] == 4
+    assert len(second["events"]) == 9
+    status = (await client.get("/api/status")).json()
+    assert status["totals"]["requests"] == 12 and status["last_scenario"] == second
+    await client.post("/api/policy", json={"mode": "observe"})
+    assert (await client.get("/api/status")).json()["last_scenario"] is None
+    assert (await client.get("/api/status")).json()["totals"]["requests"] == 12
+    await client.post("/api/scenario", json={"scenario": "monitor"})
+    await client.post("/api/prepare", json={"act": 1})
+    status = (await client.get("/api/status")).json()
+    assert status["last_scenario"] is None and status["totals"]["requests"] == 15
+    assert status["runs"] == []
+    assert {event["act"] for event in status["events"]} == {3}
+    await client.post("/api/run", json={"method": "classical"})
+    history = (await client.get("/api/export")).json()
+    assert history["totals"]["requests"] == 16
+    assert {event["act"] for event in history["events"]} == {1, 3}
+    await client.post("/api/reset", json={})
+    status = (await client.get("/api/status")).json()
+    assert status["totals"]["requests"] == 0 and status["events"] == []
+
+
 async def test_model_unavailable_is_honest(client, monkeypatch):
     async def unavailable(*args):
         raise httpx.ConnectError("Ollama hors ligne")
@@ -171,7 +234,7 @@ async def test_ai_output_validation_and_untrusted_input(monkeypatch):
     assert len(parsed.records) == 5 and meta["model"] == "test-stub"
 
     async def invalid(*args):
-        return {"message": {"content": '{"records":[{"montant_fictif":-20}]}'}}
+        return {"message": {"content": '{"records":[{"montant":-20}]}'}}
 
     monkeypatch.setattr(llm, "chat", invalid)
     with pytest.raises(ValidationError):

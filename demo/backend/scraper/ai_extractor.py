@@ -21,7 +21,7 @@ def messages_for(text):
             "role": "user",
             "content": "Schéma de sortie : "
             + json.dumps(Extraction.model_json_schema(), ensure_ascii=False)
-            + "\nChamps : id, titre de l'annonce, secteur (zone de destination), montant_fictif (crédits), date (échéance ISO).\n<DOCUMENT_NON_FIABLE>\n"
+            + "\nChamps : id, titre de l'annonce, secteur (zone de destination), montant (crédits), date (échéance ISO).\n<DOCUMENT_NON_FIABLE>\n"
             + text
             + "\n</DOCUMENT_NON_FIABLE>",
         },

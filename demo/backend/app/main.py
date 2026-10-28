@@ -6,6 +6,7 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import httpx
 from dotenv import load_dotenv
@@ -59,7 +60,7 @@ def create_app(db_path=None):
     store = EventStore(db_path or os.getenv("BEBOP_DB", str(ROOT / "output/events.sqlite3")))
     gatekeeper = Gatekeeper()
     workflow = asyncio.Lock()
-    state = dict(act=1, layout="v1", reset_id=0)
+    state = dict(act=1, layout="v1", reset_id=0, last_scenario=None)
     app = FastAPI(title="NEON ARCHIVE · Laboratoire local", docs_url="/api/docs")
     app.state.transport = None
     app.state.store = store
@@ -104,7 +105,12 @@ def create_app(db_path=None):
         identity = request.headers.get("X-Demo-Client", "reader")
         if identity not in ("reader", "monitor", "burst", "runner"):
             identity = "reader"
-        result = gatekeeper.decide(identity)
+        run_id = request.headers.get("X-Demo-Run")
+        result = gatekeeper.decide(identity, run_id)
+        if run_id:
+            result["run_id"] = run_id
+        result["act"] = state["act"]
+        result["layout"] = state["layout"]
         store.event(identity, result)
         if result["status"] == 429:
             return JSONResponse(
@@ -137,15 +143,23 @@ def create_app(db_path=None):
     async def model():
         return await llm.status()
 
-    def reset(act):
-        state.update(act=act, layout="v2" if act == 2 else "v1", reset_id=state["reset_id"] + 1)
+    def reset(act, clear_history=False):
+        state.update(
+            act=act,
+            layout="v2" if act == 2 else "v1",
+            reset_id=state["reset_id"] + 1,
+            last_scenario=None,
+        )
         gatekeeper.reset()
-        store.reset()
+        if clear_history:
+            store.reset()
+        else:
+            store.clear_runs()
 
     @app.post("/api/reset")
     async def reset_route():
         async with exclusive():
-            reset(1)
+            reset(1, clear_history=True)
         return dict(
             **state, message="État réinitialisé : compteurs, fenêtres et résultats effacés."
         )
@@ -160,6 +174,7 @@ def create_app(db_path=None):
     async def policy(body: PolicyRequest):
         async with exclusive():
             gatekeeper.reset(body.mode)
+            state["last_scenario"] = None
         return dict(mode=gatekeeper.mode)
 
     @app.get("/lab/archive", response_class=HTMLResponse)
@@ -237,17 +252,25 @@ def create_app(db_path=None):
     @app.post("/api/scenario")
     async def scenario(body: ScenarioRequest):
         async with exclusive():
+            state["last_scenario"] = None
+            run_id = str(uuid4())
+            started = time.perf_counter()
             original = gatekeeper.mode
             # Fenêtres indépendantes pour rendre les scénarios reproductibles.
             gatekeeper.reset("aggressive" if body.scenario == "false-positive" else original)
             try:
                 async with target_client() as client:
-                    result = await replay(client, body.scenario)
+                    result = await replay(client, body.scenario, run_id)
                 result.update(
+                    run_id=run_id,
+                    duration_ms=round((time.perf_counter() - started) * 1000),
+                    requests=len(result["statuses"]),
+                    events=store.events_for(run_id),
                     mode=gatekeeper.mode,
                     potential_false_positive=body.scenario == "false-positive"
                     and result["blocked"] > 0,
                 )
+                state["last_scenario"] = result
                 return result
             except httpx.HTTPError as exc:
                 raise HTTPException(503, "Cible locale indisponible : " + str(exc)) from exc
@@ -257,7 +280,7 @@ def create_app(db_path=None):
 
     @app.get("/api/export")
     async def export():
-        return dict(**state, mode=gatekeeper.mode, **store.snapshot())
+        return dict(**state, mode=gatekeeper.mode, **store.snapshot(event_limit=None))
 
     app.mount("/assets", StaticFiles(directory=ROOT / "assets"), name="assets")
     if (ROOT / "node_modules/reveal.js").exists():

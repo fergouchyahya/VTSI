@@ -38,7 +38,7 @@ Faut-il toujours lancer un navigateur ? — Non. Le HTML reçu ou une API peut s
 
 ### Script intégral
 
-Montant, rétribution et crédits proposés peuvent désigner la même information dans notre annonce. Le modèle peut associer ces expressions au champ montant fictif sans connaître une classe CSS précise. C’est ici que nous utilisons l’IA.
+Montant, rétribution et crédits proposés peuvent désigner la même information dans notre annonce. Le modèle peut associer ces expressions au champ montant sans connaître une classe CSS précise. C’est ici que nous utilisons l’IA.
 
 La dépendance change : elle porte moins sur un chemin structurel fixe, davantage sur le texte disponible, le contexte et les capacités du modèle. Celui-ci peut omettre une annonce, confondre deux montants ou inventer une valeur plausible. L’interprétation sémantique doit donc être évaluée.
 
@@ -168,7 +168,7 @@ Ces objectifs peuvent entrer en tension. Ajouter des caractéristiques de naviga
 
 [Matthieu, deuxième minute] Il faut séparer accès technique et droit de réutilisation. robots.txt n’est ni un dispositif d’authentification ni une licence générale. Les conditions du site, les droits sur les contenus et la situation concrète restent à examiner.
 
-Pour des données personnelles, le RGPD impose notamment une finalité, une base légale et la minimisation. Le consentement n’est pas la seule base possible. La CNIL précise des garanties de moissonnage dans le contexte du développement d’IA. Les droits du producteur de base peuvent aussi concerner des extractions substantielles. Nous présentons ces principes, sans qualifier un cas litigieux. Ici, toutes les annonces sont fictives et aucune cible publique n’est interrogée.
+Pour des données personnelles, le RGPD impose notamment une finalité, une base légale et la minimisation. Le consentement n’est pas la seule base possible. La CNIL précise des garanties de moissonnage dans le contexte du développement d’IA. Les droits du producteur de base peuvent aussi concerner des extractions substantielles. Nous présentons ces principes, sans qualifier un cas litigieux. Ici, toutes les annonces sont synthétiques et aucune cible publique n’est interrogée.
 
 ### Transition
 
@@ -206,11 +206,11 @@ Passons à la démonstration. Yahya opérera THE RUNNER ; je suivrai THE GATEKEE
 
 ### Transition
 
-Ouvrir la console et lancer le dialogue minuté.
+Découvrons NEON ARCHIVE, puis lançons les trois expériences dans le même onglet.
 
 ### Gestes et déclenchements
 
-Pointer extrait puis autorise ; ouvrir la démo seulement à la fin. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite. Avancer une fois avec la flèche droite ; aucune animation manuelle obligatoire.
+Pointer extrait puis autorise ; cliquer Découvrir NEON ARCHIVE à la fin, puis Commencer l’expérience depuis cette page. Les références restent accessibles avec la flèche droite. Avancer une fois avec la flèche droite ; aucune animation manuelle obligatoire.
 
 ### Explication technique et nuances
 

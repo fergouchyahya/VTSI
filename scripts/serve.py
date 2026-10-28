@@ -27,7 +27,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     os.environ["BEBOP_PORT"] = str(args.port)
     print(
-        f"NEON/OS · http://127.0.0.1:{args.port}/control · CTRL+C pour arrêter le serveur unique.",
+        f"NEON/OS · http://127.0.0.1:{args.port}/ · CTRL+C pour arrêter le serveur unique.",
         flush=True,
     )
     uvicorn.run("app.main:app", host="127.0.0.1", port=args.port, log_level="warning")

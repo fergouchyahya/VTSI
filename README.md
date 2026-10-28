@@ -2,7 +2,7 @@
 
 **Scraping assisté par IA & détection des bots** — Yahya FERGOUCH et Matthieu MULLER, Polytech Grenoble INFO5, Veille Technologique.
 
-Une présentation Reveal.js et un laboratoire local racontent le même dossier : **CASE FILE 042 — THE VANISHING INDEX**. Une lecture réussit, le document change, puis le défenseur régule l’accès. Univers fictif, données synthétiques, requêtes de démo exclusivement locales.
+Une présentation Reveal.js et un laboratoire local racontent le même dossier : **CASE FILE 042 — THE VANISHING INDEX**. Une lecture réussit, le document change, puis le défenseur régule l’accès. Univers NEON, données synthétiques, requêtes de démo exclusivement locales.
 
 Pour comprendre l’objectif, ce que les expériences permettent de conclure, les clics à essayer et le rôle de chaque slide : [guide de compréhension](demo/guide-comprendre.md).
 
@@ -16,13 +16,13 @@ make setup
 make demo
 ```
 
-Ouvrir **http://127.0.0.1:8000/**, puis « Démarrer l’enquête ».
+Ouvrir **http://127.0.0.1:8000/**. Le parcours est manuel, dans le même onglet : **accueil en attente → présentation → NEON ARCHIVE → expérience**. Le bouton « Commencer la présentation » lance les slides ; leur dernier contenu mène à l’archive, puis « Commencer l’expérience » prépare l’étape 1.
 
 | Adresse | Contenu |
 |---|---|
-| /presentation/ | 14 contenus + titre + 2 pages de références ; flèches, espace, S, D |
-| /control | Console principale des trois actes |
-| /archive | Archive fictive traversant le middleware |
+| /presentation/ | 14 contenus + titre + 2 pages de références ; flèches, espace, S ; D mène à l’archive |
+| /control | Une étape et ses résultats à la fois ; Précédent, Suivant et choix direct |
+| /archive | Archive NEON traversant le middleware |
 | /reports | Mesures et export JSON de la session |
 | /presentation/scripts.html | Discours complet imprimable et copiable |
 | /api/docs | Contrats API interactifs |
@@ -41,6 +41,7 @@ Un seul serveur sert API, cible, interface compilée et présentation. **Ctrl+C 
 | `make pdf` | Export Chromium avec styles Reveal.js, sans notes ; limite de taille contrôlée |
 | `make prepare-ai` | Véritable inférence locale avec délai long, capture et provenance actualisées |
 | `make record-demo` | Cinq minutes de capture navigateur 1080p, Acte II explicitement enregistré ; MP4 via FFmpeg |
+| `make notes` | Régénère les six supports oraux depuis les scripts structurés |
 | `make synthesis` | Conversion déterministe Markdown vers MediaWiki |
 | `make clean` | Supprime uniquement dist, output et exports générés connus ; conserve les sources et la capture IA |
 
@@ -48,17 +49,19 @@ Sans uv, setup utilise `python3 -m venv` et `pip --require-hashes` avec requirem
 
 ## Actes et clics
 
-1. `Réinitialiser`, `Acte I`, `Lancer le scraper classique` : cinq annonces exactes sur v1.
-2. `Acte II`, `Tester les anciens sélecteurs` : aucune annonce sur v2. Puis `Lancer l’IA locale`, ou annoncer et choisir `Mode secours`. L’IA traite les cinq mêmes annonces ; résultat, délai et erreurs viennent de l’exécution. `Source et réponse brutes` expose la provenance.
-3. `Acte III`, `Activer la protection`, puis `Lecteur ordinaire`, `Moniteur déclaré`, `Scraper rapide`, `Montrer un faux positif`. Observer les vrais HTTP 200/429 et la politique restaurée.
+1. Depuis l’archive, **Commencer l’expérience**, puis **Lancer le scraper classique** : cinq annonces exactes sur v1. Seuls précision, durée, validation et tableau sont affichés.
+2. **Changer la structure →**, puis **Tester les anciens sélecteurs** : aucune annonce sur v2. **Lancer l’IA locale**, ou annoncer **Mode secours**. Les deux résultats restent côte à côte, sur les cinq mêmes annonces.
+3. **Réguler les accès →**, puis **Activer la protection**. Choisir un trafic dans **Trafic à tester** et cliquer **Lancer cet essai**. Lecteur, moniteur, rafale et faux positif sont mesurés séparément ; la politique temporaire est restaurée.
 
-Le dialogue complet et ses horaires sont dans [demo/scenario-script.md](demo/scenario-script.md). Une inférence verrouille les mutations jusqu’à son résultat ou son timeout ; une seconde opération reçoit 409. L’aperçu iframe émet lui aussi des requêtes : les compteurs peuvent donc dépasser ceux d’un scénario isolé.
+**Détails · source, réponse et mesures** expose la provenance et les données techniques. Le HTML et son iframe ne sont chargés qu’après ouverture de **Voir le HTML et la page source**. Les visites de cette source sont exclues des métriques d’un essai de trafic grâce à son identifiant propre. Le menu **Parcours** permet de revenir aux pages précédentes ; **Rapports** conserve l’historique cumulé des requêtes entre étapes. **Réinitialiser** ou **Commencer l’expérience** démarre une nouvelle session et efface cet historique.
+
+Le dialogue et ses horaires sont dans [demo/scenario-script.md](demo/scenario-script.md). Une opération verrouille la navigation et les mutations jusqu’à son résultat ou son timeout ; le serveur renvoie 409 en cas de concurrence. Les animations signalent l’attente et l’arrivée de résultats réels, sans pourcentage de progression estimé. Le réglage système de mouvement réduit les désactive.
 
 ## Modèle local et secours
 
 Copier `.env.example` en `.env` si nécessaire. Configuration par défaut : `qwen2.5-coder:3b-instruct`, Ollama sur 127.0.0.1:11434, délai direct 65 s. Les modèles trouvés lors de l’inspection sont consignés dans [exports/verification.md](exports/verification.md). Aucun modèle n’est téléchargé automatiquement ; `ollama list` permet de choisir un modèle déjà disponible et OLLAMA_MODEL de le configurer.
 
-`make prepare-ai` tolère 240 s et conserve exclusivement une vraie réponse dans `demo/backend/fixtures/recorded-llm.json`. Cette capture comprend entrée, prompt, réponse, modèle, empreintes et durée. Le secours vérifie l’entrée actuelle et réévalue la sortie ; il affiche **MODE SECOURS : EXÉCUTION ENREGISTRÉE**. Sans modèle ni capture compatible, l’interface annonce une impossibilité, sans extraction fictive. Les deux méthodes traitent les cinq mêmes annonces. La capture locale actuelle a retrouvé **5/5 annonces exactes en 63 143 ms** ; ce résultat ponctuel ne prédit pas le prochain essai. Le direct est limité à 65 s et peut dépasser ce délai selon la charge. Pour découvrir rapidement la démo, utiliser le mode secours annoncé. L’historique des mesures figure dans [le rapport de vérification](exports/verification.md).
+`make prepare-ai` tolère 240 s et conserve exclusivement une vraie réponse dans `demo/backend/fixtures/recorded-llm.json`. Cette capture comprend entrée, prompt, réponse, modèle, empreintes et durée. Le secours vérifie l’entrée actuelle et réévalue la sortie ; il affiche **MODE SECOURS : EXÉCUTION ENREGISTRÉE**. Sans modèle ni capture compatible, l’interface annonce une impossibilité, sans extraction fabriquée. Les deux méthodes traitent les cinq mêmes annonces. La capture locale actuelle a retrouvé **5/5 annonces exactes en 78 343 ms** ; ce résultat ponctuel ne prédit pas le prochain essai. Le direct est limité à 65 s et peut dépasser ce délai selon la charge. Pour découvrir rapidement la démo, utiliser le mode secours annoncé. L’historique des mesures figure dans [le rapport de vérification](exports/verification.md).
 
 ## Architecture et limites
 
@@ -66,7 +69,7 @@ FastAPI/Pydantic/httpx, Beautiful Soup, SQLite ; frontend Vite/TypeScript sans f
 
 Gatekeeper est un **moteur à règles**, pas un modèle entraîné : fenêtre glissante de 2 s, seuil normal 5, agressif 1. Le score n’est pas une probabilité. X-Demo-Client et les intentions sont simulés. L’exception du moniteur ne prouve pas une identité. Les empreintes/IP sont seulement évoquées dans les schémas. Pas de collecte publique, proxy, évasion ou CAPTCHA.
 
-Le service est destiné à un utilisateur local. Configuration en mémoire ; événements/runs SQLite de session. Commencer chaque séance par `Réinitialiser`, exporter le rapport avant de la quitter. Aucun benchmark des produits du panorama ni garantie générale de robustesse n’est avancé. Le détail est dans [notes/technical-deep-dive.md](notes/technical-deep-dive.md).
+Le service est destiné à un utilisateur local. Configuration et dernier essai en mémoire ; événements/runs SQLite de session. Le JSON des annonces utilise `montant` (entier). Le bouton d’entrée depuis l’archive prépare un état neuf ; `/control` permet de reprendre la séance. Réinitialiser une ancienne session après mise à jour du schéma, et exporter le rapport avant de quitter. Aucun benchmark des produits du panorama ni garantie générale de robustesse n’est avancé. Le détail est dans [notes/technical-deep-dive.md](notes/technical-deep-dive.md).
 
 ## Plan pédagogique étendu
 
@@ -95,6 +98,21 @@ Les 14 contenus incluent deux ajouts demandés : « Explorer les pages, extraire
 | Origine refusée | Utiliser une adresse cohérente (127.0.0.1 partout) et le serveur local |
 
 Pour tester un autre port, les exports réutilisent 8000 ou lancent un serveur temporaire ; la configuration de la cible interne suit le serveur lancé. Toutes les ressources d’affichage sont locales après setup. Les liens bibliographiques ne sont pas requis pour dérouler l’oral.
+
+## Versions et retour arrière
+
+Dépôt Git local dans `bebop-protocol`, branche livrée `guided-demo-redesign`. Le commit `26e4761`, tagué `baseline-before-guided-ui`, contient le projet avant refonte, y compris les PDF, vidéo et anciennes preuves IA. Les anciennes mesures JSON à trois annonces sont conservées dans ce tag, hors des livrables actuels. Aucun distant n’est configuré.
+
+Pour examiner l’ancienne version sur une branche séparée, avec un arbre de travail propre :
+
+```bash
+git switch -c inspect-baseline baseline-before-guided-ui
+make demo
+```
+
+Pour revenir à la version guidée : `git switch guided-demo-redesign`, puis `make demo` pour recompiler. Pour annuler le commit de refonte en conservant l’historique : `git revert guided-demo-v1`, puis recompiler. `git status` permet de vérifier ses propres modifications avant de changer de version.
+
+Les dépendances, fichiers `.env`, caches et bases de session ne sont pas versionnés. La configuration locale et les mesures temporaires ne suivent donc pas un changement de branche ; commencer une nouvelle expérience depuis l’archive.
 
 ## Checklist avant dépôt
 

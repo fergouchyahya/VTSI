@@ -8,7 +8,7 @@ class Record(BaseModel):
     id: str = Field(pattern=r"^NC-\d{3}$")
     titre: str = Field(min_length=1, max_length=120)
     secteur: str = Field(min_length=1, max_length=80)
-    montant_fictif: int = Field(ge=0, le=100000, strict=True)
+    montant: int = Field(ge=0, le=100000, strict=True)
     date: date
 
 

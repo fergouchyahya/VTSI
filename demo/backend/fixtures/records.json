@@ -3,35 +3,35 @@
     "id": "NC-001",
     "titre": "Livraison de vinyles",
     "secteur": "Port orbital",
-    "montant_fictif": 420,
+    "montant": 420,
     "date": "2071-10-12"
   },
   {
     "id": "NC-002",
     "titre": "Révision du relais météo",
     "secteur": "Station Est",
-    "montant_fictif": 180,
+    "montant": 180,
     "date": "2071-10-13"
   },
   {
     "id": "NC-003",
     "titre": "Transfert de semences",
     "secteur": "Serres Nord",
-    "montant_fictif": 750,
+    "montant": 750,
     "date": "2071-10-14"
   },
   {
     "id": "NC-004",
     "titre": "Avis de maintenance",
     "secteur": "Quai 09",
-    "montant_fictif": 95,
+    "montant": 95,
     "date": "2071-10-15"
   },
   {
     "id": "NC-005",
     "titre": "Marché des pièces radio",
     "secteur": "Vieux Centre",
-    "montant_fictif": 260,
+    "montant": 260,
     "date": "2071-10-16"
   }
 ]

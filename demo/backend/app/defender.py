@@ -12,9 +12,10 @@ class Gatekeeper:
         self.mode = mode
         self.windows = defaultdict(deque)
 
-    def decide(self, client: str):
+    def decide(self, client: str, run_id: str | None = None):
         now = self.clock()
-        window = self.windows[client]
+        # Chaque essai garde sa fenêtre, même si l’archive est ouverte ailleurs.
+        window = self.windows[(run_id, client)]
         while window and now - window[0] >= 2:
             window.popleft()
         window.append(now)

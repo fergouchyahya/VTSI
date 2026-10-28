@@ -30,10 +30,21 @@ class EventStore:
         )
         self.db.commit()
 
-    def snapshot(self):
+    def events_for(self, run_id):
+        events = []
+        for row in self.db.execute("SELECT * FROM events ORDER BY id"):
+            payload = json.loads(row["payload"])
+            if payload.get("run_id") == run_id:
+                events.append(dict(id=row["id"], at=row["at"], client=row["client"], **payload))
+        return events
+
+    def snapshot(self, event_limit=80):
+        query = "SELECT * FROM events ORDER BY id DESC"
+        if event_limit is not None:
+            query += " LIMIT ?"
         events = [
             dict(id=r["id"], at=r["at"], client=r["client"], **json.loads(r["payload"]))
-            for r in self.db.execute("SELECT * FROM events ORDER BY id DESC LIMIT 80")
+            for r in self.db.execute(query, (event_limit,) if event_limit is not None else ())
         ]
         totals = self.db.execute(
             "SELECT COUNT(*), COALESCE(SUM(status=200),0), COALESCE(SUM(status=429),0) FROM events"
@@ -49,5 +60,8 @@ class EventStore:
 
     def reset(self):
         self.db.execute("DELETE FROM events")
+        self.clear_runs()
+
+    def clear_runs(self):
         self.db.execute("DELETE FROM runs")
         self.db.commit()

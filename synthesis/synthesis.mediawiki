@@ -20,7 +20,7 @@ AI-assisted scraping shifts data extraction from structural selectors toward an 
 
 Le Web expose simultanément des documents destinés à la lecture et des informations susceptibles d’être structurées par des programmes. L’essor des modèles de langage rend cette seconde opération accessible à partir de descriptions métier. La question ne se limite donc plus à récupérer une page : elle concerne la qualité du résultat et les conditions de son obtention. Un service peut vouloir accueillir un moteur de recherche tout en empêchant une collecte qui monopolise ses ressources.
 
-Notre démarche de veille sépare trois plans : capacité technique, intention d’usage et autorisation. Le protocole robots.txt décrit des préférences adressées aux robots, sans constituer une authentification ou un contrôle d’accès [S01]. Cette distinction évite de confondre visibilité et permission. Pour la rendre observable, nous avons construit un site fictif plutôt que de solliciter une cible publique. L’objectif est d’expliquer les mécanismes, leurs dépendances et leurs limites, puis de situer les outils existants sans classement artificiel.
+Notre démarche de veille sépare trois plans : capacité technique, intention d’usage et autorisation. Le protocole robots.txt décrit des préférences adressées aux robots, sans constituer une authentification ou un contrôle d’accès [S01]. Cette distinction évite de confondre visibilité et permission. Pour la rendre observable, nous avons construit un site local plutôt que de solliciter une cible publique. L’objectif est d’expliquer les mécanismes, leurs dépendances et leurs limites, puis de situer les outils existants sans classement artificiel.
 
 === Du parsing classique à l’extraction sémantique ===
 

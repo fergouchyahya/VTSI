@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import re
+import os
 from pathlib import Path
 from bs4 import BeautifulSoup
 from pypdf import PdfReader
@@ -126,6 +127,16 @@ if recording.exists():
         == prov["source_sha256"]
     )
     assert capture["mode"] == "direct"
+    assert capture["success"] and capture["correct"] == capture["expected"] == 5
+    assert capture["records"] == json.loads(
+        (ROOT / "demo/backend/fixtures/records.json").read_text()
+    )
+    assert (
+        hashlib.sha256(
+            json.dumps(prov["messages"], ensure_ascii=False).encode()
+        ).hexdigest()
+        == prov["prompt_sha256"]
+    )
 pdf = ROOT / "exports/presentation.pdf"
 reader = PdfReader(pdf)
 assert pdf.stat().st_size < 2_000_000, pdf.stat().st_size
@@ -133,6 +144,39 @@ assert len(reader.pages) == 17, len(reader.pages)
 assert all(float(p.mediabox.width) > float(p.mediabox.height) for p in reader.pages)
 assert all((p.extract_text() or "").strip() for p in reader.pages)
 assert not any("Texte intégral" in (p.extract_text() or "") for p in reader.pages)
+assert not any("Parcours ☰" in (p.extract_text() or "") for p in reader.pages)
+# Vérifie aussi les sources, notes et réponses brutes livrées ; l’historique Git reste intact.
+removed_term = re.compile(r"\bfic(?:tifs?|tives?)\b|\bmontant_fic(?:tif)\b", re.I)
+for directory, folders, filenames in os.walk(ROOT):
+    folders[:] = [
+        name
+        for name in folders
+        if name
+        not in {
+            ".git",
+            "node_modules",
+            ".venv",
+            "output",
+            "dist",
+            "__pycache__",
+            ".pytest_cache",
+            ".ruff_cache",
+        }
+    ]
+    for filename in filenames:
+        if filename.startswith(".env"):
+            continue
+        path = Path(directory) / filename
+        if path.suffix == ".pdf":
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
+        else:
+            try:
+                text = path.read_text()
+            except UnicodeDecodeError:
+                continue
+        assert not removed_term.search(text), (
+            f"Ancien terme restant : {path.relative_to(ROOT)}"
+        )
 # Liens relatifs des documents livrés, contrôlés sans réseau.
 for folder in [
     ROOT,

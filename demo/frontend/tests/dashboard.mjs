@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdirSync,writeFileSync } from 'node:fs';
-import { browser,withServer,root } from '../../../scripts/browser.mjs';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {browser,withServer,root} from '../../../scripts/browser.mjs';
 const reports=[];
 await withServer(async base=>{
  const b=await browser();const context=await b.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce'});const p=await context.newPage();
@@ -8,42 +8,81 @@ await withServer(async base=>{
  p.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.hostname!=='127.0.0.1'&&url.protocol!=='data:'){external.push(url.href);return route.abort();}return route.continue();});
  const post=async(path,body)=>{const res=await context.request.post(base+path,{data:body});assert.equal(res.status(),200,await res.text());return res.json();};
- const click=async name=>{const button=p.getByRole('button',{name,exact:true});await button.waitFor();await button.click();};
+ const settled=()=>p.waitForFunction(()=>document.querySelector('#experiment')?.getAttribute('aria-busy')==='false');
+ const click=async name=>{await p.getByRole('button',{name,exact:true}).click();await settled();await p.mouse.move(10,10);};
+ const screenshot=async name=>p.screenshot({path:root+`/output/playwright/${name}.png`});
+ const checkViewport=async(act,selectors)=>{
+  for(const [width,height] of [[1366,768],[1920,1080]]){
+   await p.setViewportSize({width,height});await p.evaluate(()=>scrollTo(0,0));
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   for(const selector of selectors){const box=await p.locator(selector).boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=height,`Étape ${act}, ${selector} hors écran à ${width}×${height}`);}
+   await screenshot(`act${act}-${width}`);
+  }
+  await p.setViewportSize({width:1366,height:768});
+ };
  mkdirSync(root+'/output/playwright',{recursive:true});
  await post('/api/reset',{});
- await p.goto(base+'/');assert.ok(!(await p.locator('body').innerText()).includes('INTERFACE ORIGINALE · JAZZ-NOIR RÉTROFUTURISTE'));await p.getByRole('link',{name:'Démarrer l’enquête'}).click();await p.waitForURL('**/control');
- await p.locator('[data-act="1"]').click();
- await p.getByText('Acte 1 préparé.',{exact:false}).waitFor();
- await click('Lancer le scraper classique');await p.getByText('5/5',{exact:true}).waitFor();
- assert.equal(await p.locator('#result tbody tr').count(),5);reports.push('Acte I : 5 annonces exactes, JSON et interface réels.');
- await p.screenshot({path:root+'/output/playwright/act1-1366.png'});
- await p.reload();await p.getByText('5/5',{exact:true}).waitFor();
- await post('/api/reset',{});await p.waitForFunction(()=>document.querySelector('#runner-state').textContent==='EN ATTENTE');assert.equal(await p.locator('#result').getByText('5/5',{exact:true}).count(),0);
- await p.locator('[data-act="2"]').click();await p.getByText('Acte 2 préparé.',{exact:false}).waitFor();
- await click('Tester les anciens sélecteurs');await p.getByText('0/5',{exact:true}).waitFor();
- await click('Mode secours');await p.getByText('MODE SECOURS : EXÉCUTION ENREGISTRÉE',{exact:true}).waitFor();await p.getByText('5/5',{exact:true}).waitFor();
- await p.locator('#result summary').click();await p.locator('#result pre').waitFor();assert.match(await p.locator('#result pre').innerText(),/Livraison de vinyles/);await p.locator('#result summary').click();
- reports.push('Acte II : sélecteurs en échec puis capture authentique revalidée (5 annonces).');
- await p.screenshot({path:root+'/output/playwright/act2-1366.png'});
- await p.locator('[data-act="3"]').click();await p.getByText('Acte 3 préparé.',{exact:false}).waitFor();
- await click('Activer la protection');await p.getByText('Gatekeeper actif',{exact:false}).waitFor();
- for(const scenario of ['Lecteur ordinaire','Moniteur déclaré','Scraper rapide']){await click(scenario);await p.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('Trafic synthétique'));}
- await p.waitForFunction(()=>Number(document.querySelector('#blocked').textContent)>0);
- assert.ok(await p.locator('#log').getByText('429',{exact:true}).count()>0);
- await click('Montrer un faux positif');await p.getByText('Faux positif potentiel :',{exact:false}).waitFor();
- const state=await (await context.request.get(base+'/api/status')).json();assert.equal(state.mode,'protect');
- assert.ok(state.events.some(e=>e.status===200));assert.ok(state.events.some(e=>e.status===429));
- reports.push('Acte III : vrais HTTP 200/429, faux positif visible, politique restaurée.');
- for(const [width,height] of [[1366,768],[1920,1080]]){await p.setViewportSize({width,height});await p.screenshot({path:`${root}/output/playwright/control-${width}.png`});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);const box=await p.locator('[data-scenario="burst"]').boundingBox();assert.ok(box.y+box.height<=height,'Commandes du scénario hors écran');const notice=await p.locator('#notice').boundingBox();assert.ok(notice.y+notice.height<=height,'Explication du scénario hors écran');}
- await p.goto(base+'/reports');await p.locator('#report-output').filter({hasText:'events'}).waitFor();
- await p.goto(base+'/archive');await p.getByRole('heading',{name:'LES AFFAIRES DE LA CITÉ.'}).waitFor();assert.equal(await p.locator('article.listing').count(),5);assert.ok(!(await p.locator('body').innerText()).includes('Univers fictif, aucune donnée personnelle.'));
- await p.goto(base+'/presentation/');await p.waitForFunction(()=>window.Reveal?.isReady());await p.evaluate(()=>document.fonts.ready);
- assert.equal(await p.locator('section[data-kind="content"]').count(),14);
- const sizes=await p.evaluate(()=>Array.from(document.querySelectorAll('section[data-kind="content"]')).map(s=>({notes:!!s.querySelector('aside.notes')?.textContent.trim(),sources:s.getAttribute('data-sources')})));
- assert.ok(sizes.every(s=>s.notes&&s.sources));
- await p.evaluate(()=>window.Reveal.configure({transition:'none'}));
+ await p.goto(base+'/');await p.evaluate(()=>document.fonts.ready);
+ assert.equal(await p.locator('iframe').count(),0);
+ assert.equal(await p.locator('.city').evaluate(e=>getComputedStyle(e).animationName),'none');
+ await screenshot('landing');
+ await p.getByRole('link',{name:'Commencer la présentation'}).click();await p.waitForURL('**/presentation/');await p.waitForFunction(()=>window.Reveal?.isReady());
  await p.keyboard.press('ArrowRight');await p.waitForFunction(()=>window.Reveal.getIndices().h===1);
  const popupPromise=context.waitForEvent('page');await p.keyboard.press('s');const popup=await popupPromise;await popup.locator('#current-slide').waitFor();assert.match(await popup.title(),/Speaker View/);await popup.close();
+ await p.evaluate(()=>window.Reveal.slide(14));
+ await p.getByRole('link',{name:'Découvrir NEON ARCHIVE'}).click();await p.waitForURL('**/archive');
+ assert.equal(await p.locator('article.listing').count(),5);assert.doesNotMatch(await p.locator('body').innerText(),/\bfic(?:tifs?|tives?)\b/i);
+ await screenshot('archive');
+ await p.getByRole('link',{name:'Commencer l’expérience'}).click();await p.waitForURL('**/control');await settled();
+ assert.equal(context.pages().length,1);assert.equal(await p.locator('#protection,#run-ai,#scenario,iframe').count(),0);
+ await click('Lancer le scraper classique');await p.getByText('5/5',{exact:true}).waitFor();
+ assert.equal(await p.locator('#extraction-results tbody tr').count(),5);
+ await checkViewport(1,['#run-classical','#next','#extraction-results tbody tr:last-child','#notice']);
+ await p.reload();await p.getByText('5/5',{exact:true}).waitFor();
+ await post('/api/reset',{});await p.getByText('À vous de lancer le test.',{exact:true}).waitFor();assert.equal(await p.getByText('5/5',{exact:true}).count(),0);
+ await click('Lancer le scraper classique');await p.getByText('5/5',{exact:true}).waitFor();
+ reports.push('Parcours dans un onglet : accueil → slides → archive → expérience ; étape I seule, 5/5, reset et rechargement.');
+ await p.locator('#next').click();await p.locator('#run-ai').waitFor();await settled();
+ assert.equal(await p.locator('#protection,#scenario,iframe').count(),0);
+ await click('Tester les anciens sélecteurs');await p.getByText('0/5',{exact:true}).waitFor();
+ // Erreur réseau simulée uniquement dans ce test : vérifier l’attente et le déverrouillage sans appeler le modèle.
+ let release;const held=new Promise(resolve=>release=resolve);
+ await p.route('**/api/run',async route=>{if(route.request().postDataJSON()?.method==='ai'){await held;await route.abort('connectionrefused');}else await route.continue();});
+ await p.locator('#run-ai').click();await p.locator('#pending').waitFor({state:'visible'});
+ for(const selector of ['#next','#previous','#act-jump','#reset'])assert.equal(await p.locator(selector).isDisabled(),true);
+ assert.equal(await p.locator('.sitebar .name').getAttribute('aria-disabled'),'true');
+ release();await settled();await p.unroute('**/api/run');assert.equal(await p.locator('#next').isEnabled(),true);
+ await click('Mode secours');await p.getByText('MODE SECOURS : EXÉCUTION ENREGISTRÉE',{exact:true}).waitFor();
+ await p.getByText('5/5',{exact:true}).waitFor();assert.equal(await p.getByText('0/5',{exact:true}).count(),1);
+ assert.equal(await p.locator('#extraction-results tbody tr').count(),5);
+ await checkViewport(2,['#run-ai','#next','#extraction-results tbody tr:last-child','#notice']);
+ await p.locator('#technical-details>summary').click();await p.locator('#technical-output').filter({hasText:'source_sha256'}).waitFor();
+ assert.equal(await p.locator('iframe').count(),0);
+ await p.locator('#source-details>summary').click();await p.locator('iframe').waitFor();assert.equal(await p.locator('iframe').count(),1);
+ await p.locator('#technical-details>summary').click();
+ await p.reload();await p.getByText('5/5',{exact:true}).waitFor();assert.equal(await p.getByText('0/5',{exact:true}).count(),1);assert.equal(await p.locator('iframe').count(),0);
+ reports.push('Étape II : comparaison 0/5 et 5/5 conservée, vraie capture revalidée, source chargée à la demande, attente et erreur réseau gérées.');
+ await p.locator('#next').click();await p.locator('#scenario').waitFor();await settled();
+ assert.equal(await p.locator('#run-classical,#run-ai,#extraction-results,iframe').count(),0);
+ const runScenario=async name=>{await p.locator('#scenario').selectOption(name);assert.equal(await p.locator('#requests').count(),0);await click('Lancer cet essai');};
+ await click('Activer la protection');
+ for(const name of ['reader','monitor']){await runScenario(name);assert.equal(await p.locator('#requests').innerText(),'3');assert.equal(await p.locator('#allowed').innerText(),'3');assert.equal(await p.locator('#blocked').innerText(),'0');}
+ await runScenario('burst');assert.equal(await p.locator('#requests').innerText(),'9');assert.equal(await p.locator('#allowed').innerText(),'5');assert.equal(await p.locator('#blocked').innerText(),'4');assert.equal(await p.locator('.request-timeline li').count(),9);
+ await checkViewport(3,['#run-scenario','#next','.request-timeline','#notice']);
+ await runScenario('false-positive');assert.equal(await p.locator('#requests').innerText(),'3');assert.equal(await p.locator('#allowed').innerText(),'1');assert.equal(await p.locator('#blocked').innerText(),'2');assert.match(await p.locator('.scenario-conclusion').innerText(),/restaurée/);
+ for(let i=0;i<7;i++)await context.request.get(base+'/archive');
+ await p.waitForTimeout(800);assert.equal(await p.locator('#requests').innerText(),'3');
+ const state=await (await context.request.get(base+'/api/status')).json();assert.equal(state.mode,'protect');assert.ok(state.totals.requests>state.last_scenario.requests);assert.equal(state.last_scenario.events.length,3);
+ await p.reload();await p.locator('#requests').waitFor();assert.equal(await p.locator('#scenario').inputValue(),'false-positive');assert.equal(await p.locator('#blocked').innerText(),'2');
+ await p.locator('.policy-details>summary').click();await p.locator('#policy').selectOption('observe');await p.waitForFunction(()=>!document.querySelector('#requests'));
+ await p.locator('#act-jump').selectOption('1');await p.locator('#run-classical').waitFor();await settled();assert.equal(await p.locator('#previous').isDisabled(),true);assert.equal(await p.locator('#scenario-results').count(),0);
+ const preserved=(await (await context.request.get(base+'/api/export')).json());assert.ok(preserved.totals.requests>0);assert.ok(preserved.events.some(e=>e.act===1));assert.ok(preserved.events.some(e=>e.act===2));assert.ok(preserved.events.some(e=>e.act===3));
+ reports.push('Étape III seule : résultats propres à chaque essai, traces 200/429, faux positif, politique restaurée, visites d’archive exclues et reprise après rechargement.');
+ await p.goto(base+'/reports');await p.locator('#report-output').filter({hasText:'events'}).waitFor();
+ await p.goto(base+'/presentation/');await p.waitForFunction(()=>window.Reveal?.isReady());await p.evaluate(()=>document.fonts.ready);
+ assert.equal(await p.locator('section[data-kind="content"]').count(),14);
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('section[data-kind="content"]')].every(s=>s.querySelector('aside.notes')?.textContent.trim()&&s.getAttribute('data-sources'))));
+ await p.evaluate(()=>window.Reveal.configure({transition:'none'}));
  const clipping=[];
  for(let i=0;i<17;i++){
   await p.evaluate(i=>window.Reveal.slide(i),i);await p.waitForTimeout(80);
@@ -51,18 +90,17 @@ await withServer(async base=>{
   if(overflow.length)clipping.push({slide:i,overflow});
   const refOverflow=await p.evaluate(()=>[...window.Reveal.getCurrentSlide().querySelectorAll('.ref-list article')].flatMap(card=>[...card.querySelectorAll('h3,p,a')].filter(e=>e.getBoundingClientRect().bottom>card.getBoundingClientRect().bottom-5||e.scrollHeight>e.clientHeight+2).map(e=>e.textContent)));
   if(refOverflow.length)clipping.push({slide:i,overflow:refOverflow});
-
-  await p.screenshot({path:`${root}/output/playwright/slide-${String(i).padStart(2,'0')}.png`});
+  await screenshot(`slide-${String(i).padStart(2,'0')}`);
  }
  assert.deepEqual(clipping,[],'Éléments hors des diapositives');
  await p.goto(base+'/presentation/assets/diagrams/pipeline.svg');
- const pipelineOverflow=await p.evaluate(()=>[...document.querySelectorAll('g[data-step]')].flatMap(step=>{const box=step.querySelector('rect').getBBox();return [...step.querySelectorAll('text')].filter(text=>{const bounds=text.getBBox();return bounds.x<box.x+12||bounds.x+bounds.width>box.x+box.width-12||bounds.y<box.y+12||bounds.y+bounds.height>box.y+box.height-12}).map(text=>text.textContent);}));
- assert.deepEqual(pipelineOverflow,[],'Textes hors des boîtes de la diapositive 07');
+ assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('g[data-step]')].flatMap(step=>{const box=step.querySelector('rect').getBBox();return [...step.querySelectorAll('text')].filter(text=>{const bounds=text.getBBox();return bounds.x<box.x+12||bounds.x+bounds.width>box.x+box.width-12||bounds.y<box.y+12||bounds.y+bounds.height>box.y+box.height-12}).map(text=>text.textContent);})),[]);
+ const animated=await b.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference'});animated.on('pageerror',e=>errors.push(e.message));await animated.goto(base+'/');await animated.evaluate(()=>document.fonts.ready);assert.equal(await animated.locator('.city').evaluate(e=>getComputedStyle(e).animationName),'city-drift');
+ await animated.goto(base+'/control?start=1');await animated.locator('#run-classical').waitFor();await animated.waitForTimeout(400);
+ assert.equal(await animated.locator('.experiment-intro').evaluate(e=>e.getAnimations().filter(a=>a.playState==='running').length),0);await animated.close();
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- reports.push('17 slides, 14 contenus avec notes/sources, clavier et vue S, aucun appel externe ni erreur JS.');
- await post('/api/reset',{});await p.goto(base+'/control');await p.getByText('État réinitialisé',{exact:false}).waitFor({timeout:1000}).catch(()=>{});
- reports.push('Réinitialisation et rechargement vérifiés.');
- await b.close();
+ reports.push('17 slides sans débordement, vue S, deux résolutions, mouvement réduit, animation terminée, aucun asset externe ni erreur JS.');
+ await post('/api/reset',{});await b.close();
 },{port:8011,isolated:true});
 writeFileSync(root+'/output/playwright/e2e-results.json',JSON.stringify({passed:true,checks:reports},null,2));
 console.log(reports.join('\n'));

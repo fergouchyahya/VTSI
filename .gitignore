@@ -5,6 +5,8 @@ __pycache__/
 .ruff_cache/
 *.pyc
 .env
+.env.*
+!.env.example
 demo/frontend/dist/
 output/
 *.sqlite3*

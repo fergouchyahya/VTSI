@@ -1,58 +1,64 @@
 # Rapport de vérification — 28 octobre 2026
 
-## Livrables contrôlés
+## Résultat livré
 
-- **Présentation :** 14 contenus, titre et 2 pages de références, soit 17 pages 16:9. Les deux ajouts pédagogiques sont explicitement demandés par l’utilisateur ; le cadrage initial de 12 contenus est documenté dans research/course-requirements.md. Durées déclarées : 1 200 s ; Yahya 9:50, Matthieu 10:10. 2 206 mots de scripts, notes Reveal et alternative HTML imprimable. Une répétition humaine à deux reste nécessaire.
-- **PDF :** 1 747 534 octets, 17 pages paysage, texte extractible, sans notes privées. Les 17 slides ont été capturées dans Chromium ; les deux nouveaux contenus et le pipeline corrigé ont été examinés à grande taille. Les nouvelles pages pédagogiques et les deux pages de références ont aussi été rendues depuis le PDF et inspectées. Les fonds et le positionnement d’impression Reveal.js sont conservés.
-- **Recherche :** 23 sources identifiées, dont références de 2024, 2025 et 2026 ; registre, affirmations, limites, comparaison et bibliographie commentée. Les ajouts sur les bases s’appuient sur les documentations officielles Scrapy, HTTPX et MDN. Les prix et performances de marché n’ont pas été inventés. EUR-Lex a bloqué la consultation automatique ; CNIL et Légifrance sont les textes effectivement utilisés.
-- **Synthèse :** 1 486 mots de corps analytique selon le compteur du validateur, hors titres ; résumé français 104 mots, abstract anglais 105 mots. Markdown et MediaWiki synchronisés, titres/listes/liens examinés. Coordonnées des auteurs non fournies : TODO explicite avant dépôt.
+Le parcours principal suit accueil en attente → présentation → NEON ARCHIVE → expérience, dans le même onglet. Les transitions restent manuelles. Les trois expériences partagent une navigation Précédent/Suivant et un choix direct d’étape ; une seule vue est montée. Les deux résultats d’extraction restent visibles ensemble dans l’étape de comparaison. La protection expose uniquement les mesures du trafic sélectionné.
 
-## Environnement observé
+- Présentation : 14 contenus, titre et deux références, soit 17 pages. Durée déclarée 1200 s : Yahya 9:50, Matthieu 10:10. Les deux ajouts pédagogiques sont explicitement demandés ; le cadrage est documenté dans research/course-requirements.md.
+- Scripts : 2205 mots de discours, notes Reveal et supports imprimables. Une répétition humaine à deux reste nécessaire.
+- PDF : 1 738 940 octets, 17 pages paysage, texte extractible et notes privées exclues. La navigation interactive est absente du PDF. La dernière page de contenu a été rendue depuis le PDF et inspectée ; les 17 slides sont capturées dans Chromium, avec contrôle des limites et des références.
+- Recherche : 23 sources, registre, affirmations, comparaison, bibliographie commentée et BibTeX. Les pages fournisseurs servent à documenter des fonctions, sans classement de performances inventé. Les documentations primaires de Reveal.js ont été consultées pour les événements et l’impression.
+- Synthèse : 1486 mots de corps analytique, résumés bilingues et références. Markdown/MediaWiki synchronisés. Les coordonnées réelles des auteurs restent à compléter avant dépôt.
 
-Node 24.20.0, npm 11.19.0, Python 3.12.3, Chromium 155.0.8059.12, uv, Ollama 0.33.3 et FFmpeg 6.1.1 disponibles. Trois modèles installés : qwen3:8b, qwen2.5-coder:7b-instruct et qwen2.5-coder:3b-instruct. Le 3B est configuré pour l’extraction. Les versions effectives des dépendances sont verrouillées dans package-lock.json et demo/backend/uv.lock ; requirements.lock fournit l’alternative pip avec empreintes.
+## Environnement et versions
 
-## Extractions réellement exécutées
+Node 24.20.0, npm 11.19.0, Python 3.12.3, Chromium 155.0.8059.12, uv, Ollama 0.33.3 et FFmpeg 6.1.1 ont été observés sur cette machine. Le modèle réellement utilisé est qwen2.5-coder:3b-instruct. Les verrous npm/Python sont conservés ; aucune dépendance n’a été ajoutée pour la refonte. L’audit npm de l’installation initiale ne signalait aucune vulnérabilité ; il n’a pas été répété pour cette modification sans changement de dépendances.
+
+## Extraction réelle et provenance
 
 | Essai | Résultat observé | Preuve |
 |---|---|---|
-| Classique sur v1 | 5/5 annonces exactes, cinq champs chacune | Tests backend et E2E |
-| Même sélecteur sur v2 | 0/5, échec de complétude | Tests backend et E2E |
-| Ollama, première tentative à froid | Timeout au-delà de 65 s, pas de succès affiché | Observé pendant la préparation ; erreur initiale ensuite rendue plus explicite |
-| Préparation Ollama actuelle, délai 240 s, cinq annonces | 5/5 exactes, schéma valide, 63 143 ms de chaîne | demo/backend/fixtures/recorded-llm.json, réponse brute et entrée conservées |
-| API historique pendant l’encodage vidéo, ancienne version à trois annonces | Timeout à 65 929 ms | exports/live-ai-timeout.json ; ne vérifie pas la version actuelle |
-| API historique après l’encodage, ancienne version à trois annonces | 3/3 exactes, schéma valide, 28 056 ms | exports/live-ai-check.json ; ne vérifie pas la version actuelle |
-| Rejeu de la capture actuelle | Cinq annonces ; empreinte source vérifiée, JSON revalidé, résultat recalculé, bandeau explicite | E2E ; même page de cinq annonces acquise par HTTP |
+| Sélecteurs classiques, page v1 | 5/5 annonces exactes | Tests backend et E2E |
+| Anciens sélecteurs, page v2 | 0/5 ; les cinq annonces restent publiées | Tests backend et E2E |
+| Préparation Ollama actuelle, délai 240 s | 5/5 exactes, schéma valide, 78 343 ms | demo/backend/fixtures/recorded-llm.json |
+| Rejeu de cette capture | Entrée vérifiée par empreinte, sortie revalidée, exactitude recalculée | API réelle et E2E |
+| Modèle indisponible, réponse invalide ou capture incompatible | Échec annoncé, sans succès fabriqué | Tests backend ; erreur réseau et déverrouillage également testés dans Chromium |
 
-La capture actuelle contient 725 tokens d’entrée et 337 de sortie selon Ollama. Son temps total serveur est d’environ 62,65 s ; le délai utilisateur mesuré diffère légèrement. Le modèle reçoit désormais les cinq mêmes annonces que le parser, sans sous-échantillonnage propre à l’IA. Ce sont des mesures ponctuelles sur CPU, pas une garantie de latence, un benchmark général ou une précision représentative. L’inférence actuelle a été exécutée par make prepare-ai ; son acquisition HTTP et son rejeu sont vérifiés par l’E2E. L’API actuelle n’a pas été chronométrée avec une nouvelle inférence directe. Son délai reste 65 s ; répéter puis choisir explicitement le secours si nécessaire.
+La clé du montant est désormais `montant` dans les fixtures, le parser, le schéma, le prompt et l’interface. Une nouvelle inférence a été exécutée après cette modification. La réponse historique n’a pas été retouchée pour changer son schéma ; les anciennes preuves restent dans le tag Git de référence.
 
-## Défense et interface
+La capture actuelle contient 703 tokens d’entrée et 322 de sortie selon Ollama. Temps total serveur : environ 77,96 s ; durée de chaîne mesurée : 78,343 s. Le modèle n’a reçu ni la vérité terrain ni un outil de navigation. Texte source, messages, empreintes, réponse brute, modèle et horodatage sont inspectables. Ce sont des mesures ponctuelles sur CPU, pas un benchmark général. Le direct reste limité à 65 s par défaut et peut donc expirer ; choisir le secours explicite pour respecter le créneau. L’API actuelle n’a pas été chronométrée avec une nouvelle inférence directe ; son acquisition HTTP et le rejeu actuel sont vérifiés par l’E2E.
 
-- Fenêtre glissante réelle : cinq requêtes / deux secondes, seuil agressif une / deux secondes. Rafale : premiers HTTP 200 puis HTTP 429. Lecteur et moniteur : accès acceptés sous leur politique. Faux positif potentiel : 200/429/429, politique restaurée.
-- SQLite fournit les compteurs, événements et résultats ; aucune réussite codée en dur. Identités, annonces et intentions sont synthétiques ; le score est une règle sans apprentissage.
-- Scénarios exécutés dans Chromium à 1366×768 et 1920×1080 ; captures dans output/playwright. Commandes de scène visibles sans défilement horizontal, logs consultables, source brute ouvrable.
-- Navigation, réinitialisation, rechargement, remise à zéro depuis une autre fenêtre, archive et rapports vérifiés. Clavier des slides et popup S avec aperçu/chrono vérifiés. Aucun appel externe requis pour les assets, aucune erreur JavaScript durant le parcours.
-- Le test d’isolation a reproduit puis corrigé une interférence SQLite entre serveurs de test/capture. Chaque port utilise désormais son propre fichier. Test de non-régression sur deux serveurs réels inclus dans make test.
+## Mesures de protection et état
 
-## Commandes et résultats
+- Une fenêtre glissante par couple essai/client conserve les requêtes pendant deux secondes. Seuil normal cinq, seuil agressif un. Le score reste une règle, sans apprentissage.
+- Chaque scénario porte un run_id unique ; les vrais événements du middleware sont corrélés via X-Demo-Run. Une visite concurrente de l’archive utilise une autre fenêtre et ne modifie pas les métriques du scénario.
+- Lecteur et moniteur : 3 requêtes, 3 réponses 200. Rafale : 9 requêtes, 5 réponses 200, 4 réponses 429. Faux positif : 3 requêtes, 1 réponse 200, 2 réponses 429 ; politique précédente restaurée.
+- Sélectionner un autre trafic masque les résultats jusqu’au prochain essai. Modifier la politique efface aussi le dernier résultat. Préparer une étape efface son affichage et ses fenêtres, en conservant l’historique des requêtes. Réinitialiser, ou entrer dans une nouvelle expérience depuis l’archive, efface aussi cet historique. Chaque événement indique l’acte et le balisage concernés.
+- Le dernier scénario est disponible dans status/export et retrouvé après rechargement de la page. Configuration et dernier scénario restent en mémoire : après redémarrage serveur, recharger et préparer une nouvelle expérience.
+- Les détails sont repliés et l’iframe n’est monté qu’à l’ouverture de la source. Une opération verrouille les contrôles d’étape et les liens de navigation ; une opération concurrente reçoit 409.
 
-`make setup` exécuté avec les verrous ; audit npm : aucune vulnérabilité signalée à cette exécution. Ruff et TypeScript passent. **28 tests pytest passent.** `make check` passe avec le parcours navigateur, le test d’isolation, l’export PDF et la validation des sources, durées, notes et synthèses. Le test IA réel est séparé de make check pour que les contrôles déterministes ne dépendent pas du matériel ou du modèle.
+## Contrôles exécutés
 
-`make clean` a été vérifié sur une copie isolée : artefacts supprimés, sources et capture IA préservées. Les commandes interactives sont contrôlées par scripts/check-lifecycle.py : lancement, routes et arrêt sans serveur résiduel. Les scripts d’export/capture arrêtent leurs processus temporaires.
+`make check` passe : Ruff, **31 tests pytest**, TypeScript, compilation Vite, isolation de deux serveurs réels, parcours Chromium, PDF et validation de livrables. Les nouveaux tests backend portent sur la séparation des essais, l’exclusion de visites d’archive concurrentes et l’export de l’historique au-delà des 80 événements de l’aperçu de statut.
 
-`make notes` régénère les six supports oraux depuis presentation/src/scripts.json ; une seconde génération produit les six mêmes empreintes. Les trois scripts Python modifiés passent aussi Ruff et son contrôle de formatage. Le validateur vérifie maintenant la cohérence des numéros, titres, intervenants, durées et sources entre manifest, scripts et HTML.
+Le navigateur vérifie le parcours dans un onglet, la vue S, les deux résultats en comparaison, les contrôles inactifs absents, le chargement tardif de la source, l’attente/erreur réseau, reset/rechargement, faux positif et restauration de politique. À 1366×768 et 1920×1080, actions, résultats et message de l’essai sont visibles sans défilement horizontal. Les captures actuelles ont été inspectées. Aucun asset externe ni erreur JavaScript n’a été observé pendant ce parcours.
+
+La ville en attente possède une animation lente ; les apparitions d’étape et de résultat sont brèves, avec retour visuel des boutons. Une vérification distincte contrôle que l’animation de transition se termine et que le mouvement réduit désactive l’animation. Aucun pourcentage d’inférence ni compteur de succès ne simule une mesure.
+
+Les scripts Python de génération/validation passent également Ruff et son contrôle de formatage. make notes régénère les six supports ; Markdown/MediaWiki sont synchronisés. scripts/check-lifecycle.py a vérifié lancement, routes et arrêt propre de make demo et make presentation. make setup et make clean avaient été vérifiés avant cette refonte ; ils n’ont pas été réexécutés ici.
+
+Le validateur contrôle les numéros, titres, durées, intervenants et sources, les cinq annonces enregistrées, les empreintes source/prompt, les liens documentaires, la taille PDF et l’absence de l’ancien qualificatif dans les fichiers actuels. Les entrées originales et l’historique Git restent préservés.
 
 ## Vidéo de secours
 
-Capture navigateur réelle en 1920×1080, sans audio ; Acte II explicitement en mode enregistré. La vidéo a été régénérée avec les nouvelles consignes et les cinq annonces de la capture IA actuelle. Les étapes horodatées et l’état final sont dans exports/demo-recording.json. MP4 H.264 vérifié avec ffprobe : 1920×1080, durée 300,90 s, 6 514 331 octets. État final contrôlé : 19 requêtes, 13 HTTP 200 et 6 HTTP 429 ; aucun résultat d’extraction hérité dans l’acte III. Deux images extraites à 155 s et 260 s ont été inspectées : résultat 5/5 et bandeau de secours, puis faux positif et traces 200/429. La capture est sans narration audio ; le dialogue est fourni dans demo/scenario-script.md.
+Capture finale réelle en 1920×1080, avec les transitions normales ; Acte II explicitement en mode enregistré. FFprobe confirme un MP4 H.264 sans audio, durée 300,60 s, taille 4 391 270 octets. Les étapes horodatées et les événements sont dans exports/demo-recording.json. Le cumul contient 21 requêtes : trois acquisitions pour les extractions et 18 requêtes de trafic, soit 15 HTTP 200 et 6 HTTP 429. Les actes 1, 2 et 3 sont présents dans l’historique. Le dernier essai ne montre que ses propres trois requêtes, une acceptée et deux limitées ; la politique normale est restaurée. Les images extraites à 155 s et 260 s ont été inspectées : comparaison 0/5 et 5/5 avec bandeau de secours, puis faux positif isolé. La narration française est fournie dans demo/scenario-script.md.
 
-## Limites et actions humaines
+## Versioning et retour arrière
 
-- Ajouter les coordonnées et courriels réels des deux auteurs, puis regénérer MediaWiki.
-- Répéter à deux, vérifier le projecteur et choisir le mode IA selon la latence constatée le jour même.
-- Publier sur Wiki AIR et remettre les fichiers selon le cours : aucune publication ni aucun message n’a été envoyé.
-- Pas de benchmark des fournisseurs, de défense industrielle, de fingerprint réel ni de garantie contre l’injection. Le corpus et le moteur restent volontairement bornés.
-- Aucun dépôt Git exploitable au départ : pas de commit ou diff Git revendiqué ; travail créé dans bebop-protocol, documents fournis conservés dans bebop_codex_starter.
+Dépôt local créé dans bebop-protocol. Baseline : commit **26e4761**, tag **baseline-before-guided-ui**. Refonte sur **guided-demo-redesign** ; la livraison finale est repérée par **guided-demo-v1**. Les sources, documents, captures IA, PDF et vidéo sont versionnés ; dépendances, caches, secrets et bases de session sont exclus. Les commandes de consultation et de retour arrière sont dans README.md. Aucun distant, publication ou message externe n’a été créé.
 
-## Retouches de compréhension et de mise en page
+## Actions humaines restantes
 
-Mentions décorative et introductive demandées retirées de l’interface. L’ancienne diapositive 05, désormais 07, conserve les libellés corrigés du pipeline ; leurs limites sont vérifiées à l’intérieur de chaque boîte SVG. Les contenus 02 et 04 distinguent crawling/scraping et les couches HTTP, parsing, orchestration, navigateur et LLM. Scrapy est expliqué, sans prétendre qu’il est installé ou exécuté dans la démo. Les consignes des actes donnent un ordre de clics, et demo/guide-comprendre.md explique l’objectif et les 14 contenus. PDF, scripts français, références et synthèses sont actualisés.
+- Répéter à deux, vérifier le projecteur et préparer le secours selon la latence de la machine.
+- Renseigner les coordonnées réelles des auteurs, régénérer MediaWiki puis remettre les documents selon les modalités du cours.
+- Publier la synthèse sur Wiki AIR si demandé par le cours. Aucune publication automatique n’a été effectuée.

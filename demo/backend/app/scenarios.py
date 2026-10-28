@@ -9,13 +9,15 @@ SCENARIOS = {
 }
 
 
-async def replay(client, name):
+async def replay(client, name, run_id):
     identity, count, interval = SCENARIOS[name]
     statuses = []
     for index in range(count):
         if index:
             await asyncio.sleep(interval)
-        response = await client.get("/lab/archive", headers={"X-Demo-Client": identity})
+        response = await client.get(
+            "/lab/archive", headers={"X-Demo-Client": identity, "X-Demo-Run": run_id}
+        )
         statuses.append(response.status_code)
     return dict(
         scenario=name,

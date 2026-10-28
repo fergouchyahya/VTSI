@@ -18,36 +18,36 @@ Nous ne démontrons pas que l’IA est toujours meilleure, ni qu’elle contourn
 
 ## Essayer, clic par clic
 
-Depuis le dossier `bebop-protocol`, lancer `make demo`, puis ouvrir **http://127.0.0.1:8000/control**. Garder ce terminal ouvert ; Ctrl+C arrête le serveur.
+Depuis le dossier `bebop-protocol`, lancer `make demo`, puis ouvrir **http://127.0.0.1:8000/**. Choisir **Commencer la présentation**, avancer jusqu’au dernier contenu, puis **Découvrir NEON ARCHIVE** et **Commencer l’expérience**. Le menu **Parcours** permet aussi de retrouver directement une page. Garder ce terminal ouvert ; Ctrl+C arrête le serveur.
 
 ### Acte I : comprendre le succès initial
 
-1. Cliquer **Réinitialiser**, puis **Acte I**.
+1. L’entrée depuis l’archive prépare l’étape 1. **Réinitialiser** permet de recommencer.
 2. Cliquer **Lancer le scraper classique**.
 3. Observer **5/5** et le tableau : cinq annonces dont chacun des cinq champs correspond à la source.
-4. Regarder l’aperçu de l’archive et la trace HTTP. Le programme a réellement demandé une page au serveur.
+4. Pour approfondir, ouvrir **Détails · source, réponse et mesures**, puis **Voir le HTML et la page source**. L’aperçu est chargé seulement à cette demande ; le scraper a réellement demandé la page au serveur.
 
 Le sélecteur cherche notamment `article.listing` et `.title`. Il connaît l’emplacement structurel du contenu, comme une adresse dans un document.
 
 ### Acte II : comprendre ce qui casse et ce que l’IA apporte
 
-1. Cliquer **Acte II** : l’archive passe en structure v2 et les résultats précédents sont effacés.
+1. Cliquer **Changer la structure →** : l’archive passe en structure v2 et les résultats précédents sont effacés.
 2. Cliquer **Tester les anciens sélecteurs**. Attendu : **0/5**. Les annonces sont encore publiées, mais leurs anciennes classes HTML ont disparu.
 3. Cliquer **Lancer l’IA locale** pour une nouvelle inférence Ollama. Le calcul peut prendre plusieurs dizaines de secondes. Attendre le résultat ou son délai maximal.
 4. Pour essayer rapidement la suite, choisir **Mode secours** : il relit une véritable inférence enregistrée, signalée par un bandeau. Ce clic ne lance pas une nouvelle inférence.
-5. Lire le résultat sur **les cinq mêmes annonces**, la durée et les erreurs éventuelles. Ouvrir **Source et réponse brutes** pour voir le texte fourni et la réponse.
+5. Lire le résultat sur **les cinq mêmes annonces**, la durée et les erreurs éventuelles. Ouvrir **Détails · source, réponse et mesures** pour voir le texte fourni et la réponse. Le résultat classique reste visible à côté du résultat IA.
 
-Le modèle doit comprendre que « rétribution » correspond au champ `montant_fictif`. Il reçoit le texte et le schéma, sans les réponses attendues. Le programme vérifie ensuite la forme du JSON et l’exactitude de ses valeurs. Cinq annonces exactes constituent un résultat sur cet échantillon ; ce n’est pas une garantie universelle.
+Le modèle doit comprendre que « rétribution » correspond au champ `montant`. Il reçoit le texte et le schéma, sans les réponses attendues. Le programme vérifie ensuite la forme du JSON et l’exactitude de ses valeurs. Cinq annonces exactes constituent un résultat sur cet échantillon ; ce n’est pas une garantie universelle.
 
 ### Acte III : comprendre la décision du serveur
 
-1. Cliquer **Acte III**, puis **Activer la protection**.
-2. Cliquer **Lecteur ordinaire** : des requêtes espacées restent sous le seuil, elles reçoivent des **200**.
-3. Cliquer **Moniteur déclaré** : ce scénario représente un robot accepté par une convention du laboratoire. Son nom déclaré ne prouve pas une identité réelle.
-4. Cliquer **Scraper rapide** : neuf requêtes rapprochées traversent la même route ; les premières passent, puis le serveur répond **429**.
-5. Cliquer **Montrer un faux positif** : le seuil devient temporairement plus sévère et limite un lecteur légitime. La politique précédente est restaurée après le scénario.
+1. Cliquer **Réguler les accès →**, puis **Activer la protection**. L’extraction disparaît de la vue ; seul le test d’accès est affiché.
+2. Choisir **Lecteur ordinaire** dans **Trafic à tester**, puis **Lancer cet essai** : des requêtes espacées restent sous le seuil, elles reçoivent des **200**.
+3. Choisir **Moniteur déclaré**, puis **Lancer cet essai** : ce scénario représente un robot accepté par une convention du laboratoire. Son nom déclaré ne prouve pas une identité réelle.
+4. Choisir **Scraper rapide**, puis **Lancer cet essai** : neuf requêtes rapprochées traversent la même route ; les premières passent, puis le serveur répond **429**.
+5. Choisir **Faux positif**, puis **Lancer cet essai** : le seuil devient temporairement plus sévère et limite un lecteur légitime. La politique précédente est restaurée après le scénario.
 
-**200** : la page est servie. **429** : trop de requêtes selon la politique courante. **Faux positif** : un accès que l’on souhaite accepter est limité. L’aperçu émet aussi des requêtes, il peut donc contribuer au total du compteur.
+**200** : la page est servie. **429** : trop de requêtes selon la politique courante. **Faux positif** : un accès que l’on souhaite accepter est limité. Les compteurs portent sur l’essai affiché : trois requêtes pour le lecteur, le moniteur ou le faux positif, neuf pour la rafale. Changer de trafic efface l’affichage ; les rapports conservent le cumul. Les visites de l’archive sont exclues de ces compteurs d’essai.
 
 ## Le rôle de chaque diapositive
 
@@ -68,7 +68,7 @@ Le modèle doit comprendre que « rétribution » correspond au champ `montant_f
 | 11 | Les erreurs de décision, dont les faux positifs. |
 | 12 | Comparaison des produits selon leur couche et leur mode de déploiement. |
 | 13 | Exactitude, vie privée, accès et droits de réutilisation. |
-| 14 | Conclusion et lancement de la démonstration de cinq minutes. |
+| 14 | Conclusion, découverte de NEON ARCHIVE puis lancement de l’expérience de cinq minutes. |
 
 Le choix initial de trois annonces IA limitait le temps d’inférence ; il a été remplacé par cinq pour les deux méthodes. Le modèle reçoit maintenant le même contenu et les mêmes champs que le parser. La capture livrée est une véritable inférence sur ces cinq annonces. Utiliser le secours annoncé lorsque le direct est trop lent pour la scène.
 

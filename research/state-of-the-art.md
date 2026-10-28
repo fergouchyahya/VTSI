@@ -26,7 +26,7 @@ Indexation, accessibilité, tests et supervision peuvent justifier une automatis
 
 Débit, séquence de chemins et caractéristiques de session peuvent alimenter une décision. Les empreintes navigateur et la réputation réseau ajoutent des signaux, avec possibilités d’imitation et enjeux de vie privée [S02]. Cloudflare documente des moteurs heuristiques et supervisés [S07] ; AWS décrit plusieurs niveaux de Bot Control [S08]. Le risque de faux positif demande une évaluation sur trafic légitime. Observer, limiter, proposer une vérification ou bloquer sont des choix de politique, et non les sorties inévitables d’un score.
 
-Notre défense est une fenêtre glissante par identifiant fictif. Elle ne mesure ni empreinte, ni réputation IP, ni intention réelle. Le seuil agressif limite intentionnellement un lecteur à l’intention connue du simulateur : un faux positif potentiel devient observable, sans prétendre construire une matrice de confusion représentative.
+Notre défense est une fenêtre glissante par identifiant de test. Elle ne mesure ni empreinte, ni réputation IP, ni intention réelle. Le seuil agressif limite intentionnellement un lecteur à l’intention connue du simulateur : un faux positif potentiel devient observable, sans prétendre construire une matrice de confusion représentative.
 
 ## G. Marché
 

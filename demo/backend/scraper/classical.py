@@ -12,7 +12,7 @@ def extract(html: str) -> Extraction:
                 id=card["data-id"],
                 titre=card.select_one(".title").get_text(),
                 secteur=card.select_one(".sector").get_text(),
-                montant_fictif=int(card.select_one(".amount").get_text()),
+                montant=int(card.select_one(".amount").get_text()),
                 date=card.select_one("time").get_text(),
             )
         )
