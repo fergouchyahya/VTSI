@@ -3,6 +3,7 @@
 - `make setup`, `make demo`. Tester sans Wi-Fi après installation : assets, scripts et dépendances sont locaux.
 - Vérifier /api/model. `make prepare-ai` lance une vraie inférence avec délai long et actualise la capture ; à faire avant la scène.
 - `Mode secours` relit la capture, vérifie l’empreinte du texte, revalide le JSON et affiche un bandeau. Durée historique et durée de lecture sont distinctes.
+- La vidéo est un secours matériel ou logiciel ; elle ne remplace pas la démonstration interactive. La capture IA est un autre secours, pour la latence du modèle.
 - `make record-demo` capture cinq minutes de navigateur en 1080p. L’acte II utilise explicitement une vraie exécution enregistrée. FFmpeg produit un MP4 ; sinon le WebM est conservé avec commande de conversion.
 
 | Panne | Réaction |

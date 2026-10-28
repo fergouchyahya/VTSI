@@ -4,48 +4,80 @@
   "mode": "Capture navigateur réelle ; Acte II enregistrement authentique, pas une nouvelle inférence",
   "steps": [
     {
-      "label": "00:30 · Acte I",
+      "label": "00:30 · Acte I : JSON réel",
       "actual_ms": 30000
     },
     {
-      "label": "01:35 · Acte II",
+      "label": "00:50 · Tableau vérifié",
+      "actual_ms": 50001
+    },
+    {
+      "label": "01:35 · Acte II : changement HTML",
       "actual_ms": 95000
     },
     {
-      "label": "01:50 · Réponse authentique en secours",
-      "actual_ms": 110000
+      "label": "01:45 · Sélecteurs inchangés",
+      "actual_ms": 105001
     },
     {
-      "label": "02:25 · Provenance",
-      "actual_ms": 145000
+      "label": "01:55 · Réponse authentique en secours",
+      "actual_ms": 115001
+    },
+    {
+      "label": "02:15 · Comparaison des cinq annonces",
+      "actual_ms": 135001
+    },
+    {
+      "label": "02:35 · Provenance",
+      "actual_ms": 155001
+    },
+    {
+      "label": "02:50 · Fermer les détails",
+      "actual_ms": 170000
     },
     {
       "label": "02:55 · Acte III",
-      "actual_ms": 175001
+      "actual_ms": 175000
     },
     {
-      "label": "Trafic reader",
-      "actual_ms": 184999
+      "label": "Trafic reader : sorties HTTP",
+      "actual_ms": 185001
     },
     {
-      "label": "Trafic monitor",
-      "actual_ms": 202000
+      "label": "Mesures reader",
+      "actual_ms": 194000
     },
     {
-      "label": "Trafic burst",
+      "label": "Trafic monitor : sorties HTTP",
+      "actual_ms": 201999
+    },
+    {
+      "label": "Mesures monitor",
+      "actual_ms": 211000
+    },
+    {
+      "label": "Trafic burst : sorties HTTP",
       "actual_ms": 220001
     },
     {
-      "label": "Trafic false-positive",
-      "actual_ms": 245000
+      "label": "Mesures burst",
+      "actual_ms": 229000
+    },
+    {
+      "label": "Trafic false-positive : sorties HTTP",
+      "actual_ms": 245001
+    },
+    {
+      "label": "Mesures false-positive",
+      "actual_ms": 254001
     },
     {
       "label": "04:30 · Conclusion",
-      "actual_ms": 270000
+      "actual_ms": 270001
     },
     {
       "label": "05:00 · Fin",
-      "actual_ms": 300001
+      "actual_ms": 300000
     }
   ],
   "state": {
@@ -62,13 +94,13 @@
       "allowed": 1,
       "blocked": 2,
       "synthetic": true,
-      "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
-      "duration_ms": 292,
+      "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
+      "duration_ms": 306,
       "requests": 3,
       "events": [
         {
           "id": 19,
-          "at": "2026-10-28T19:02:31.618764+00:00",
+          "at": "2026-10-28T19:28:51.903640+00:00",
           "client": "reader",
           "status": 200,
           "decision": "autoriser",
@@ -81,13 +113,13 @@
             "identité simulée : reader"
           ],
           "retry_after": 2,
-          "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
           "act": 3,
           "layout": "v1"
         },
         {
           "id": 20,
-          "at": "2026-10-28T19:02:31.718865+00:00",
+          "at": "2026-10-28T19:28:52.006689+00:00",
           "client": "reader",
           "status": 429,
           "decision": "ralentir",
@@ -100,13 +132,13 @@
             "identité simulée : reader"
           ],
           "retry_after": 2,
-          "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
           "act": 3,
           "layout": "v1"
         },
         {
           "id": 21,
-          "at": "2026-10-28T19:02:31.807606+00:00",
+          "at": "2026-10-28T19:28:52.113600+00:00",
           "client": "reader",
           "status": 429,
           "decision": "ralentir",
@@ -119,7 +151,7 @@
             "identité simulée : reader"
           ],
           "retry_after": 2,
-          "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
           "act": 3,
           "layout": "v1"
         }
@@ -127,11 +159,96 @@
       "mode": "aggressive",
       "potential_false_positive": true
     },
+    "operation": {
+      "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
+      "kind": "scenario",
+      "status": "done",
+      "phase": "finished",
+      "raw_output": "{\n  \"scenario\": \"false-positive\",\n  \"statuses\": [\n    200,\n    429,\n    429\n  ],\n  \"allowed\": 1,\n  \"blocked\": 2,\n  \"synthetic\": true,\n  \"run_id\": \"627837cf-c7b7-4550-848a-bdddb9bd4993\",\n  \"duration_ms\": 306,\n  \"requests\": 3,\n  \"events\": [\n    {\n      \"id\": 19,\n      \"at\": \"2026-10-28T19:28:51.903640+00:00\",\n      \"client\": \"reader\",\n      \"status\": 200,\n      \"decision\": \"autoriser\",\n      \"count\": 1,\n      \"rate\": 0.5,\n      \"limit\": 1,\n      \"score\": 50,\n      \"signals\": [\n        \"1 requête(s) / 2 s\",\n        \"identité simulée : reader\"\n      ],\n      \"retry_after\": 2,\n      \"run_id\": \"627837cf-c7b7-4550-848a-bdddb9bd4993\",\n      \"act\": 3,\n      \"layout\": \"v1\"\n    },\n    {\n      \"id\": 20,\n      \"at\": \"2026-10-28T19:28:52.006689+00:00\",\n      \"client\": \"reader\",\n      \"status\": 429,\n      \"decision\": \"ralentir\",\n      \"count\": 2,\n      \"rate\": 1.0,\n      \"limit\": 1,\n      \"score\": 100,\n      \"signals\": [\n        \"2 requête(s) / 2 s\",\n        \"identité simulée : reader\"\n      ],\n      \"retry_after\": 2,\n      \"run_id\": \"627837cf-c7b7-4550-848a-bdddb9bd4993\",\n      \"act\": 3,\n      \"layout\": \"v1\"\n    },\n    {\n      \"id\": 21,\n      \"at\": \"2026-10-28T19:28:52.113600+00:00\",\n      \"client\": \"reader\",\n      \"status\": 429,\n      \"decision\": \"ralentir\",\n      \"count\": 3,\n      \"rate\": 1.5,\n      \"limit\": 1,\n      \"score\": 100,\n      \"signals\": [\n        \"3 requête(s) / 2 s\",\n        \"identité simulée : reader\"\n      ],\n      \"retry_after\": 2,\n      \"run_id\": \"627837cf-c7b7-4550-848a-bdddb9bd4993\",\n      \"act\": 3,\n      \"layout\": \"v1\"\n    }\n  ],\n  \"mode\": \"aggressive\",\n  \"potential_false_positive\": true\n}",
+      "messages": [
+        {
+          "ms": 103,
+          "text": "Réponse 1 reçue : HTTP 200."
+        },
+        {
+          "ms": 210,
+          "text": "Réponse 2 reçue : HTTP 429."
+        },
+        {
+          "ms": 305,
+          "text": "Réponse 3 reçue : HTTP 429."
+        },
+        {
+          "ms": 307,
+          "text": "Essai terminé : 1 réponses 200, 2 réponses 429."
+        }
+      ],
+      "events": [
+        {
+          "id": 19,
+          "at": "2026-10-28T19:28:51.903640+00:00",
+          "client": "reader",
+          "status": 200,
+          "decision": "autoriser",
+          "count": 1,
+          "rate": 0.5,
+          "limit": 1,
+          "score": 50,
+          "signals": [
+            "1 requête(s) / 2 s",
+            "identité simulée : reader"
+          ],
+          "retry_after": 2,
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
+          "act": 3,
+          "layout": "v1"
+        },
+        {
+          "id": 20,
+          "at": "2026-10-28T19:28:52.006689+00:00",
+          "client": "reader",
+          "status": 429,
+          "decision": "ralentir",
+          "count": 2,
+          "rate": 1,
+          "limit": 1,
+          "score": 100,
+          "signals": [
+            "2 requête(s) / 2 s",
+            "identité simulée : reader"
+          ],
+          "retry_after": 2,
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
+          "act": 3,
+          "layout": "v1"
+        },
+        {
+          "id": 21,
+          "at": "2026-10-28T19:28:52.113600+00:00",
+          "client": "reader",
+          "status": 429,
+          "decision": "ralentir",
+          "count": 3,
+          "rate": 1.5,
+          "limit": 1,
+          "score": 100,
+          "signals": [
+            "3 requête(s) / 2 s",
+            "identité simulée : reader"
+          ],
+          "retry_after": 2,
+          "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
+          "act": 3,
+          "layout": "v1"
+        }
+      ],
+      "scenario": "false-positive"
+    },
     "mode": "protect",
     "events": [
       {
         "id": 21,
-        "at": "2026-10-28T19:02:31.807606+00:00",
+        "at": "2026-10-28T19:28:52.113600+00:00",
         "client": "reader",
         "status": 429,
         "decision": "ralentir",
@@ -144,13 +261,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+        "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 20,
-        "at": "2026-10-28T19:02:31.718865+00:00",
+        "at": "2026-10-28T19:28:52.006689+00:00",
         "client": "reader",
         "status": 429,
         "decision": "ralentir",
@@ -163,13 +280,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+        "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 19,
-        "at": "2026-10-28T19:02:31.618764+00:00",
+        "at": "2026-10-28T19:28:51.903640+00:00",
         "client": "reader",
         "status": 200,
         "decision": "autoriser",
@@ -182,13 +299,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "4feea40a-b6a2-4894-8080-91091a6fce03",
+        "run_id": "627837cf-c7b7-4550-848a-bdddb9bd4993",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 18,
-        "at": "2026-10-28T19:02:06.933856+00:00",
+        "at": "2026-10-28T19:28:27.272785+00:00",
         "client": "burst",
         "status": 429,
         "decision": "ralentir",
@@ -201,13 +318,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 17,
-        "at": "2026-10-28T19:02:06.893719+00:00",
+        "at": "2026-10-28T19:28:27.228870+00:00",
         "client": "burst",
         "status": 429,
         "decision": "ralentir",
@@ -220,13 +337,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 16,
-        "at": "2026-10-28T19:02:06.855783+00:00",
+        "at": "2026-10-28T19:28:27.185923+00:00",
         "client": "burst",
         "status": 429,
         "decision": "ralentir",
@@ -239,13 +356,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 15,
-        "at": "2026-10-28T19:02:06.815129+00:00",
+        "at": "2026-10-28T19:28:27.146710+00:00",
         "client": "burst",
         "status": 429,
         "decision": "ralentir",
@@ -258,13 +375,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 14,
-        "at": "2026-10-28T19:02:06.769637+00:00",
+        "at": "2026-10-28T19:28:27.103116+00:00",
         "client": "burst",
         "status": 200,
         "decision": "autoriser",
@@ -277,13 +394,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 13,
-        "at": "2026-10-28T19:02:06.727421+00:00",
+        "at": "2026-10-28T19:28:27.064188+00:00",
         "client": "burst",
         "status": 200,
         "decision": "autoriser",
@@ -296,13 +413,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 12,
-        "at": "2026-10-28T19:02:06.682780+00:00",
+        "at": "2026-10-28T19:28:27.023843+00:00",
         "client": "burst",
         "status": 200,
         "decision": "autoriser",
@@ -315,13 +432,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 11,
-        "at": "2026-10-28T19:02:06.632204+00:00",
+        "at": "2026-10-28T19:28:26.978256+00:00",
         "client": "burst",
         "status": 200,
         "decision": "autoriser",
@@ -334,13 +451,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 10,
-        "at": "2026-10-28T19:02:06.584637+00:00",
+        "at": "2026-10-28T19:28:26.915377+00:00",
         "client": "burst",
         "status": 200,
         "decision": "autoriser",
@@ -353,13 +470,13 @@
           "identité simulée : burst"
         ],
         "retry_after": 2,
-        "run_id": "c910eab8-7849-4e6c-8272-3433a5ca67ee",
+        "run_id": "3969d2aa-dfea-4960-8308-4bb0522dac0b",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 9,
-        "at": "2026-10-28T19:01:49.678169+00:00",
+        "at": "2026-10-28T19:28:10.017196+00:00",
         "client": "monitor",
         "status": 200,
         "decision": "autoriser",
@@ -373,13 +490,13 @@
           "exception déclarative du laboratoire"
         ],
         "retry_after": 1,
-        "run_id": "a16ec3d3-123b-4039-bac7-43e52a6d9487",
+        "run_id": "ab3bdc1f-7fc5-437f-aaf5-fa032128cd57",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 8,
-        "at": "2026-10-28T19:01:49.103235+00:00",
+        "at": "2026-10-28T19:28:09.445563+00:00",
         "client": "monitor",
         "status": 200,
         "decision": "autoriser",
@@ -393,13 +510,13 @@
           "exception déclarative du laboratoire"
         ],
         "retry_after": 2,
-        "run_id": "a16ec3d3-123b-4039-bac7-43e52a6d9487",
+        "run_id": "ab3bdc1f-7fc5-437f-aaf5-fa032128cd57",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 7,
-        "at": "2026-10-28T19:01:48.536726+00:00",
+        "at": "2026-10-28T19:28:08.867636+00:00",
         "client": "monitor",
         "status": 200,
         "decision": "autoriser",
@@ -413,13 +530,13 @@
           "exception déclarative du laboratoire"
         ],
         "retry_after": 2,
-        "run_id": "a16ec3d3-123b-4039-bac7-43e52a6d9487",
+        "run_id": "ab3bdc1f-7fc5-437f-aaf5-fa032128cd57",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 6,
-        "at": "2026-10-28T19:01:32.505806+00:00",
+        "at": "2026-10-28T19:27:52.884863+00:00",
         "client": "reader",
         "status": 200,
         "decision": "autoriser",
@@ -432,13 +549,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "ce11d077-9de2-4b64-806d-6274b7a0959d",
+        "run_id": "3b7558fb-9ae5-4136-9cb4-d5ab2f886f5f",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 5,
-        "at": "2026-10-28T19:01:32.036328+00:00",
+        "at": "2026-10-28T19:27:52.408990+00:00",
         "client": "reader",
         "status": 200,
         "decision": "autoriser",
@@ -451,13 +568,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "ce11d077-9de2-4b64-806d-6274b7a0959d",
+        "run_id": "3b7558fb-9ae5-4136-9cb4-d5ab2f886f5f",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 4,
-        "at": "2026-10-28T19:01:31.560762+00:00",
+        "at": "2026-10-28T19:27:51.931890+00:00",
         "client": "reader",
         "status": 200,
         "decision": "autoriser",
@@ -470,13 +587,13 @@
           "identité simulée : reader"
         ],
         "retry_after": 2,
-        "run_id": "ce11d077-9de2-4b64-806d-6274b7a0959d",
+        "run_id": "3b7558fb-9ae5-4136-9cb4-d5ab2f886f5f",
         "act": 3,
         "layout": "v1"
       },
       {
         "id": 3,
-        "at": "2026-10-28T19:00:16.493111+00:00",
+        "at": "2026-10-28T19:26:41.822505+00:00",
         "client": "runner",
         "status": 200,
         "decision": "autoriser",
@@ -489,12 +606,13 @@
           "identité simulée : runner"
         ],
         "retry_after": 2,
+        "run_id": "7e7ddbe7-4a3d-4b03-ac02-c9f6e40c1956",
         "act": 2,
         "layout": "v2"
       },
       {
         "id": 2,
-        "at": "2026-10-28T19:00:02.040974+00:00",
+        "at": "2026-10-28T19:26:31.900446+00:00",
         "client": "runner",
         "status": 200,
         "decision": "autoriser",
@@ -507,12 +625,13 @@
           "identité simulée : runner"
         ],
         "retry_after": 2,
+        "run_id": "bbdfc1c5-e425-4b78-9bc4-2c8a62e4dea2",
         "act": 2,
         "layout": "v2"
       },
       {
         "id": 1,
-        "at": "2026-10-28T18:58:56.632195+00:00",
+        "at": "2026-10-28T19:25:16.896262+00:00",
         "client": "runner",
         "status": 200,
         "decision": "autoriser",
@@ -525,6 +644,7 @@
           "identité simulée : runner"
         ],
         "retry_after": 2,
+        "run_id": "596d7c31-20b6-48f0-a900-43f9868ec88e",
         "act": 1,
         "layout": "v1"
       }

@@ -12,6 +12,8 @@ Un seul serveur FastAPI sert l’interface Vite compilée, l’archive cible, le
 - Interface : parcours accueil → slides → archive → démo guidée. Une seule étape est montée ; métriques propres au trafic sélectionné, détails repliés. `/api/status` fournit le dernier essai et les traces ; `/reports` garde le cumul.
 - Corrélation : `X-Demo-Run` identifie les requêtes d’un essai et isole leur fenêtre de débit des visites ordinaires. Ce marqueur du laboratoire n’authentifie pas un client.
 - Schéma : `id`, `titre`, `secteur`, `montant` entier et `date` ISO. Les clients JSON doivent utiliser ces noms.
+- Sorties : le JSON classique, les fragments Ollama et les réponses HTTP sont affichés réellement ; les tableaux restent accessibles. L’acte II présente d’abord le changement HTML et le vrai code des sélecteurs.
+- Observation : mesure et signale sans bloquer (200). Protection : renvoie 429 au-delà du seuil.
 - Préparation IA : `make prepare-ai` ; capture enregistrée dans backend/fixtures/recorded-llm.json.
 
 Voir [scenario-script.md](scenario-script.md), [backup-rehearsal.md](backup-rehearsal.md) et [../notes/technical-deep-dive.md](../notes/technical-deep-dive.md). Documentation API interactive : /api/docs. Les requêtes du laboratoire ne peuvent pas viser une URL saisie par l’utilisateur.

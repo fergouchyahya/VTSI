@@ -24,18 +24,21 @@ Depuis le dossier `bebop-protocol`, lancer `make demo`, puis ouvrir **http://127
 
 1. L’entrée depuis l’archive prépare l’étape 1. **Réinitialiser** permet de recommencer.
 2. Cliquer **Lancer le scraper classique**.
-3. Observer **5/5** et le tableau : cinq annonces dont chacun des cinq champs correspond à la source.
-4. Pour approfondir, ouvrir **Détails · source, réponse et mesures**, puis **Voir le HTML et la page source**. L’aperçu est chargé seulement à cette demande ; le scraper a réellement demandé la page au serveur.
+3. Lire la **Sortie brute en direct** : le vrai JSON apparaît avec son journal HTTP et le verdict 5/5. Le parseur classique est rapide : sa réponse arrive en une fois.
+4. Cliquer **Tableaux et mesures** : cinq annonces dont chacun des cinq champs correspond à la source. **JSON brut ↗** permet de revenir à cette sortie.
+5. Pour approfondir, ouvrir **Détails · source, réponse et mesures**, puis **Voir le HTML et la page source**. L’aperçu est chargé seulement à cette demande ; le scraper a réellement demandé la page au serveur.
 
 Le sélecteur cherche notamment `article.listing` et `.title`. Il connaît l’emplacement structurel du contenu, comme une adresse dans un document.
 
 ### Acte II : comprendre ce qui casse et ce que l’IA apporte
 
 1. Cliquer **Changer la structure →** : l’archive passe en structure v2 et les résultats précédents sont effacés.
-2. Cliquer **Tester les anciens sélecteurs**. Attendu : **0/5**. Les annonces sont encore publiées, mais leurs anciennes classes HTML ont disparu.
-3. Cliquer **Lancer l’IA locale** pour une nouvelle inférence Ollama. Le calcul peut prendre plusieurs dizaines de secondes. Attendre le résultat ou son délai maximal.
-4. Pour essayer rapidement la suite, choisir **Mode secours** : il relit une véritable inférence enregistrée, signalée par un bandeau. Ce clic ne lance pas une nouvelle inférence.
-5. Lire le résultat sur **les cinq mêmes annonces**, la durée et les erreurs éventuelles. Ouvrir **Détails · source, réponse et mesures** pour voir le texte fourni et la réponse. Le résultat classique reste visible à côté du résultat IA.
+2. Lire les deux extraits HTML réels. v1 contient `article.listing` et `.title`, v2 contient `section.dispatch` et `h2 > em`. Le code Python reste inchangé : ses sélecteurs ne trouvent plus de correspondance. Ouvrir le vrai code et le texte envoyé au modèle si besoin, puis **J’ai compris, tester →**.
+3. Cliquer **Tester les anciens sélecteurs**. Attendu : **0/5**. Les annonces sont encore publiées, mais leurs anciennes classes HTML ont disparu.
+4. Cliquer **Lancer l’IA locale** pour une nouvelle inférence Ollama. Le calcul peut prendre plusieurs dizaines de secondes. Attendre le résultat ou son délai maximal.
+5. Pour essayer rapidement la suite, choisir **Mode secours** : il relit une véritable inférence enregistrée, signalée par un bandeau. Ce clic ne lance pas une nouvelle inférence.
+6. Les fragments de JSON s’affichent au fur et à mesure de leur réception réelle. Le résultat est annoncé seulement après validation ; le JSON partiel peut être incomplet. Avec le secours, le texte enregistré est relu d’un coup.
+7. Cliquer **Tableaux et mesures**, puis lire le résultat sur **les cinq mêmes annonces**, la durée et les erreurs éventuelles. Ouvrir **Détails · source, réponse et mesures** pour voir le texte fourni et la réponse. Le résultat classique reste visible à côté du résultat IA. Le bouton **JSON brut ↗** de chaque carte permet de relire séparément la sortie vide du classique et celle du modèle. **Revoir le HTML** revient à l’explication.
 
 Le modèle doit comprendre que « rétribution » correspond au champ `montant`. Il reçoit le texte et le schéma, sans les réponses attendues. Le programme vérifie ensuite la forme du JSON et l’exactitude de ses valeurs. Cinq annonces exactes constituent un résultat sur cet échantillon ; ce n’est pas une garantie universelle.
 
@@ -47,7 +50,15 @@ Le modèle doit comprendre que « rétribution » correspond au champ `montant`.
 4. Choisir **Scraper rapide**, puis **Lancer cet essai** : neuf requêtes rapprochées traversent la même route ; les premières passent, puis le serveur répond **429**.
 5. Choisir **Faux positif**, puis **Lancer cet essai** : le seuil devient temporairement plus sévère et limite un lecteur légitime. La politique précédente est restaurée après le scénario.
 
+La **Sortie brute en direct** affiche chaque réponse HTTP effectivement reçue, puis le rapport JSON final. **Tableaux et mesures** montre les compteurs et la frise après l’essai.
+
+**Observer**, dans **Ajuster la politique**, signifie mesurer et signaler les dépassements sans bloquer : toutes les pages restent servies en HTTP 200. **Protéger** applique le seuil et peut renvoyer 429. On peut lancer le même trafic sous les deux politiques pour comparer.
+
 **200** : la page est servie. **429** : trop de requêtes selon la politique courante. **Faux positif** : un accès que l’on souhaite accepter est limité. Les compteurs portent sur l’essai affiché : trois requêtes pour le lecteur, le moniteur ou le faux positif, neuf pour la rafale. Changer de trafic efface l’affichage ; les rapports conservent le cumul. Les visites de l’archive sont exclues de ces compteurs d’essai.
+
+## Pourquoi une vidéo de secours ?
+
+La démonstration normale reste interactive. La vidéo permet de raconter l’expérience si le serveur ou le matériel tombe en panne ; la capture IA enregistrée permet de tenir le créneau quand le calcul local prend plus d’une minute. Ce sont deux secours distincts et annoncés. Aucune vidéo ne constitue une nouvelle inférence, et la vidéo fournie n’a pas de narration audio : le [dialogue du scénario](scenario-script.md) reste à dire par les intervenants.
 
 ## Le rôle de chaque diapositive
 

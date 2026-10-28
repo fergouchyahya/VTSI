@@ -214,7 +214,7 @@ async def test_model_unavailable_is_honest(client, monkeypatch):
     async def unavailable(*args):
         raise httpx.ConnectError("Ollama hors ligne")
 
-    monkeypatch.setattr(llm, "chat", unavailable)
+    monkeypatch.setattr(llm, "stream_chat", unavailable)
     await client.post("/api/prepare", json={"act": 2})
     result = (await client.post("/api/run", json={"method": "ai"})).json()
     assert not result["success"] and not result["schema_valid"]
@@ -271,7 +271,7 @@ async def test_reset_is_refused_while_inference_runs(client, monkeypatch):
     started = asyncio.Event()
     finish = asyncio.Event()
 
-    async def delayed(html):
+    async def delayed(html, on_chunk=None):
         started.set()
         await finish.wait()
         return Extraction.model_validate({"records": RECORDS}), {}
@@ -299,3 +299,77 @@ async def test_recording_absent_or_source_changed_is_not_claimed_success(
     path.write_text(json.dumps({"provenance": {"source_sha256": "mauvaise empreinte"}}))
     result = (await client.post("/api/run", json={"method": "recorded"})).json()
     assert not result["success"] and "incompatible" in result["errors"][0]
+
+
+async def test_live_partial_output_is_exposed_before_validation(client, monkeypatch):
+    import asyncio
+
+    started = asyncio.Event()
+    finish = asyncio.Event()
+    raw = json.dumps({"records": RECORDS}, ensure_ascii=False)
+
+    async def chunks(messages, schema, on_chunk):
+        on_chunk(raw[:25])
+        started.set()
+        await finish.wait()
+        on_chunk(raw[25:])
+        return {"model": "test-stub", "done": True, "message": {"content": raw}}
+
+    monkeypatch.setattr(llm, "stream_chat", chunks)
+    await client.post("/api/prepare", json={"act": 2})
+    task = asyncio.create_task(client.post("/api/run", json={"method": "ai"}))
+    await asyncio.wait_for(started.wait(), 1)
+    status = (await client.get("/api/status")).json()
+    assert status["busy"] and status["operation"]["status"] == "running"
+    assert status["operation"]["raw_output"] == raw[:25] and status["runs"] == []
+    finish.set()
+    result = (await task).json()
+    assert result["success"] and result["raw_output"] == raw
+    assert (await client.get("/api/status")).json()["operation"]["status"] == "done"
+
+
+async def test_invalid_stream_keeps_the_actual_raw_output(client, monkeypatch):
+    async def invalid(messages, schema, on_chunk):
+        on_chunk('{"records": BROKEN')
+        return {"message": {"content": '{"records": BROKEN'}}
+
+    monkeypatch.setattr(llm, "stream_chat", invalid)
+    result = (await client.post("/api/run", json={"method": "ai"})).json()
+    assert not result["success"] and not result["schema_valid"]
+    assert result["raw_output"] == '{"records": BROKEN'
+    assert (await client.get("/api/status")).json()["operation"]["status"] == "failed"
+
+
+async def test_stream_transport_joins_real_chunks_and_rejects_incomplete_stream(monkeypatch):
+    original_client = httpx.AsyncClient
+    lines = [
+        {"message": {"content": '{"records":'}, "done": False},
+        {"message": {"content": "[]}"}, "done": False},
+        {"model": "transport-stub", "message": {"content": ""}, "done": True},
+    ]
+
+    def response(request):
+        assert json.loads(request.content)["stream"] is True
+        return httpx.Response(200, content="\n".join(json.dumps(line) for line in lines))
+
+    monkeypatch.setattr(
+        llm.httpx,
+        "AsyncClient",
+        lambda **kwargs: original_client(transport=httpx.MockTransport(response)),
+    )
+    fragments = []
+    result = await llm.stream_chat([], {}, fragments.append)
+    assert fragments == ['{"records":', "[]}"]
+    assert result["message"]["content"] == '{"records":[]}'
+    assert result["stream_chunks"] == lines and result["done"]
+    lines.pop()
+    with pytest.raises(ValueError, match="interrompu"):
+        await llm.stream_chat([], {}, fragments.append)
+
+
+async def test_explanation_uses_the_actual_html_and_parser(client):
+    explanation = (await client.get("/api/explanation")).json()
+    assert 'class="listing"' in explanation["before_html"]
+    assert 'class="dispatch"' in explanation["after_html"]
+    assert "article.listing" in explanation["parser_code"]
+    assert "Rétribution en crédits" in explanation["text_for_ai"]

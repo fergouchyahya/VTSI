@@ -14,6 +14,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from bs4 import BeautifulSoup
 from app import llm
 from app.archive import FIXTURES, RECORDS, render_archive
 from app.defender import Gatekeeper
@@ -60,7 +61,7 @@ def create_app(db_path=None):
     store = EventStore(db_path or os.getenv("BEBOP_DB", str(ROOT / "output/events.sqlite3")))
     gatekeeper = Gatekeeper()
     workflow = asyncio.Lock()
-    state = dict(act=1, layout="v1", reset_id=0, last_scenario=None)
+    state = dict(act=1, layout="v1", reset_id=0, last_scenario=None, operation=None)
     app = FastAPI(title="NEON ARCHIVE · Laboratoire local", docs_url="/api/docs")
     app.state.transport = None
     app.state.store = store
@@ -139,6 +140,39 @@ def create_app(db_path=None):
             **store.snapshot(),
         )
 
+    @app.get("/api/explanation")
+    async def explanation():
+        before = BeautifulSoup(render_archive("v1"), "html.parser").select_one("article.listing")
+        after = BeautifulSoup(render_archive("v2"), "html.parser").select_one("section.dispatch")
+        return dict(
+            before_html=before.prettify(),
+            after_html=after.prettify(),
+            parser_code=(ROOT / "demo/backend/scraper/classical.py").read_text(),
+            text_for_ai=clean(render_archive("v2")),
+        )
+
+    def begin_operation(kind, **context):
+        operation = dict(
+            run_id=str(uuid4()),
+            kind=kind,
+            status="running",
+            phase="http",
+            raw_output="",
+            messages=[],
+            events=[],
+            **context,
+        )
+        state["operation"] = operation
+        started = time.perf_counter()
+
+        def note(phase, message):
+            operation["phase"] = phase
+            operation["messages"].append(
+                dict(ms=round((time.perf_counter() - started) * 1000), text=message)
+            )
+
+        return operation, note
+
     @app.get("/api/model")
     async def model():
         return await llm.status()
@@ -149,6 +183,7 @@ def create_app(db_path=None):
             layout="v2" if act == 2 else "v1",
             reset_id=state["reset_id"] + 1,
             last_scenario=None,
+            operation=None,
         )
         gatekeeper.reset()
         if clear_history:
@@ -190,7 +225,10 @@ def create_app(db_path=None):
         async with exclusive():
             start = time.perf_counter()
             truth = RECORDS
+            operation, note = begin_operation("extraction", method=body.method)
+            note("http", "GET /lab/archive : lecture de la page réelle.")
             result = dict(
+                run_id=operation["run_id"],
                 method=body.method,
                 mode="enregistrement" if body.method == "recorded" else "direct",
                 layout=state["layout"],
@@ -200,14 +238,38 @@ def create_app(db_path=None):
                 async with target_client() as client:
                     response = await client.get(
                         "/lab/archive",
-                        headers={"X-Demo-Client": "runner"},
+                        headers={"X-Demo-Client": "runner", "X-Demo-Run": operation["run_id"]},
                     )
                     response.raise_for_status()
+                operation["events"] = store.events_for(operation["run_id"])
+                note(
+                    "extraction", f"HTTP {response.status_code} reçu ; balisage {state['layout']}."
+                )
                 if body.method == "classical":
                     parsed = classical_extract(response.text)
                     metadata = {}
+                    operation["raw_output"] = parsed.model_dump_json(indent=2)
+                    note("validation", "Sortie JSON du parseur reçue ; vérification des champs.")
                 elif body.method == "ai":
-                    parsed, metadata = await ai_extract(response.text)
+                    note(
+                        "inference",
+                        "Texte nettoyé et schéma transmis à Ollama. Réception des fragments réels.",
+                    )
+
+                    def on_chunk(fragment):
+                        operation["raw_output"] += fragment
+
+                    parsed, metadata = await ai_extract(response.text, on_chunk=on_chunk)
+                    if not operation["raw_output"]:
+                        operation["raw_output"] = (
+                            metadata.get("raw_response", {})
+                            .get("message", {})
+                            .get("content", parsed.model_dump_json(indent=2))
+                        )
+                    note(
+                        "validation",
+                        "Réponse complète reçue ; validation JSON et comparaison aux cinq annonces.",
+                    )
                 else:
                     if not RECORDING.exists():
                         raise ValueError(
@@ -222,12 +284,22 @@ def create_app(db_path=None):
                         raise ValueError(
                             "Enregistrement incompatible avec la page actuelle : relancez une inférence réelle."
                         )
-                    parsed = Extraction.model_validate_json(
-                        metadata["raw_response"]["message"]["content"]
+                    operation["raw_output"] = metadata["raw_response"]["message"]["content"]
+                    note(
+                        "relecture",
+                        "Capture authentique relue en une fois ; aucune nouvelle inférence.",
                     )
+                    parsed = Extraction.model_validate_json(operation["raw_output"])
                     result["recorded_duration_ms"] = recorded["duration_ms"]
                 result.update(evaluate(parsed, truth), schema_valid=True, provenance=metadata)
-            except (httpx.HTTPError, ValueError, ValidationError, KeyError, TypeError) as exc:
+            except (
+                httpx.HTTPError,
+                ValueError,
+                ValidationError,
+                KeyError,
+                TypeError,
+                TimeoutError,
+            ) as exc:
                 result.update(
                     success=False,
                     schema_valid=False,
@@ -235,7 +307,7 @@ def create_app(db_path=None):
                         "Extraction indisponible ou invalide : "
                         + (
                             "délai du modèle ou de la cible dépassé"
-                            if isinstance(exc, httpx.TimeoutException)
+                            if isinstance(exc, (httpx.TimeoutException, TimeoutError))
                             else str(exc)[:280] or type(exc).__name__
                         )
                     ],
@@ -245,7 +317,13 @@ def create_app(db_path=None):
                     correct=0,
                     accuracy=0,
                 )
+            result["raw_output"] = operation["raw_output"]
             result["duration_ms"] = round((time.perf_counter() - start) * 1000)
+            operation["status"] = "done" if result["success"] else "failed"
+            note(
+                "finished",
+                f"{result['correct']}/{result['expected']} annonces exactes ; sortie {'validée' if result['schema_valid'] else 'non validée'}.",
+            )
             store.run(result)
             return result
 
@@ -253,14 +331,23 @@ def create_app(db_path=None):
     async def scenario(body: ScenarioRequest):
         async with exclusive():
             state["last_scenario"] = None
-            run_id = str(uuid4())
+            operation, note = begin_operation("scenario", scenario=body.scenario)
+            run_id = operation["run_id"]
             started = time.perf_counter()
             original = gatekeeper.mode
             # Fenêtres indépendantes pour rendre les scénarios reproductibles.
             gatekeeper.reset("aggressive" if body.scenario == "false-positive" else original)
             try:
                 async with target_client() as client:
-                    result = await replay(client, body.scenario, run_id)
+
+                    def on_response(statuses):
+                        operation["events"] = store.events_for(run_id)
+                        operation["raw_output"] = json.dumps(
+                            dict(statuses=statuses, complete=False), ensure_ascii=False, indent=2
+                        )
+                        note("http", f"Réponse {len(statuses)} reçue : HTTP {statuses[-1]}.")
+
+                    result = await replay(client, body.scenario, run_id, on_response=on_response)
                 result.update(
                     run_id=run_id,
                     duration_ms=round((time.perf_counter() - started) * 1000),
@@ -271,8 +358,16 @@ def create_app(db_path=None):
                     and result["blocked"] > 0,
                 )
                 state["last_scenario"] = result
+                operation["raw_output"] = json.dumps(result, ensure_ascii=False, indent=2)
+                operation["status"] = "done"
+                note(
+                    "finished",
+                    f"Essai terminé : {result['allowed']} réponses 200, {result['blocked']} réponses 429.",
+                )
                 return result
             except httpx.HTTPError as exc:
+                operation["status"] = "failed"
+                note("error", "La cible locale ne répond pas.")
                 raise HTTPException(503, "Cible locale indisponible : " + str(exc)) from exc
             finally:
                 if body.scenario == "false-positive":

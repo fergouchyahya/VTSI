@@ -9,7 +9,7 @@ await withServer(async base=>{
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.hostname!=='127.0.0.1'&&url.protocol!=='data:'){external.push(url.href);return route.abort();}return route.continue();});
  const post=async(path,body)=>{const res=await context.request.post(base+path,{data:body});assert.equal(res.status(),200,await res.text());return res.json();};
  const settled=()=>p.waitForFunction(()=>document.querySelector('#experiment')?.getAttribute('aria-busy')==='false');
- const click=async name=>{await p.getByRole('button',{name,exact:true}).click();await settled();await p.mouse.move(10,10);};
+ const click=async name=>{await p.getByRole('button',{name,exact:true}).click();await settled();if(/scraper classique|anciens sélecteurs|Mode secours|Lancer cet essai/.test(name)){const state=await (await context.request.get(base+'/api/status')).json();assert.equal(await p.locator('#live-output').innerText(),state.operation.raw_output);await p.locator('#table-view').click();}await p.mouse.move(10,10);};
  const screenshot=async name=>p.screenshot({path:root+`/output/playwright/${name}.png`});
  const checkViewport=async(act,selectors)=>{
   for(const [width,height] of [[1366,768],[1920,1080]]){
@@ -37,12 +37,12 @@ await withServer(async base=>{
  assert.equal(context.pages().length,1);assert.equal(await p.locator('#protection,#run-ai,#scenario,iframe').count(),0);
  await click('Lancer le scraper classique');await p.getByText('5/5',{exact:true}).waitFor();
  assert.equal(await p.locator('#extraction-results tbody tr').count(),5);
- await checkViewport(1,['#run-classical','#next','#extraction-results tbody tr:last-child','#notice']);
+ await checkViewport(1,['#run-classical','#next','#extraction-results tbody tr:last-child']);
  await p.reload();await p.getByText('5/5',{exact:true}).waitFor();
  await post('/api/reset',{});await p.getByText('À vous de lancer le test.',{exact:true}).waitFor();assert.equal(await p.getByText('5/5',{exact:true}).count(),0);
  await click('Lancer le scraper classique');await p.getByText('5/5',{exact:true}).waitFor();
  reports.push('Parcours dans un onglet : accueil → slides → archive → expérience ; étape I seule, 5/5, reset et rechargement.');
- await p.locator('#next').click();await p.locator('#run-ai').waitFor();await settled();
+ await p.locator('#next').click();await p.locator('#code-lesson').waitFor();await p.locator('#code-comparison pre').first().waitFor();assert.equal(await p.locator('#run-ai').isVisible(),false);await screenshot('code-lesson');await p.locator('#explain-next').click();await p.locator('#run-ai').waitFor();await settled();
  assert.equal(await p.locator('#protection,#scenario,iframe').count(),0);
  await click('Tester les anciens sélecteurs');await p.getByText('0/5',{exact:true}).waitFor();
  // Erreur réseau simulée uniquement dans ce test : vérifier l’attente et le déverrouillage sans appeler le modèle.
@@ -55,7 +55,8 @@ await withServer(async base=>{
  await click('Mode secours');await p.getByText('MODE SECOURS : EXÉCUTION ENREGISTRÉE',{exact:true}).waitFor();
  await p.getByText('5/5',{exact:true}).waitFor();assert.equal(await p.getByText('0/5',{exact:true}).count(),1);
  assert.equal(await p.locator('#extraction-results tbody tr').count(),5);
- await checkViewport(2,['#run-ai','#next','#extraction-results tbody tr:last-child','#notice']);
+ await checkViewport(2,['#run-ai','#next','#extraction-results tbody tr:last-child']);
+ await p.locator('[data-record-json]').first().click();assert.deepEqual(JSON.parse(await p.locator('#live-output').innerText()),{records:[]});await p.locator('#table-view').click();
  await p.locator('#technical-details>summary').click();await p.locator('#technical-output').filter({hasText:'source_sha256'}).waitFor();
  assert.equal(await p.locator('iframe').count(),0);
  await p.locator('#source-details>summary').click();await p.locator('iframe').waitFor();assert.equal(await p.locator('iframe').count(),1);
@@ -68,7 +69,7 @@ await withServer(async base=>{
  await click('Activer la protection');
  for(const name of ['reader','monitor']){await runScenario(name);assert.equal(await p.locator('#requests').innerText(),'3');assert.equal(await p.locator('#allowed').innerText(),'3');assert.equal(await p.locator('#blocked').innerText(),'0');}
  await runScenario('burst');assert.equal(await p.locator('#requests').innerText(),'9');assert.equal(await p.locator('#allowed').innerText(),'5');assert.equal(await p.locator('#blocked').innerText(),'4');assert.equal(await p.locator('.request-timeline li').count(),9);
- await checkViewport(3,['#run-scenario','#next','.request-timeline','#notice']);
+ await checkViewport(3,['#run-scenario','#next','.request-timeline']);
  await runScenario('false-positive');assert.equal(await p.locator('#requests').innerText(),'3');assert.equal(await p.locator('#allowed').innerText(),'1');assert.equal(await p.locator('#blocked').innerText(),'2');assert.match(await p.locator('.scenario-conclusion').innerText(),/restaurée/);
  for(let i=0;i<7;i++)await context.request.get(base+'/archive');
  await p.waitForTimeout(800);assert.equal(await p.locator('#requests').innerText(),'3');
@@ -93,6 +94,8 @@ await withServer(async base=>{
   await screenshot(`slide-${String(i).padStart(2,'0')}`);
  }
  assert.deepEqual(clipping,[],'Éléments hors des diapositives');
+ await p.evaluate(()=>window.Reveal.slide(1));const centered=await p.locator('.duel').evaluate(e=>{const parent=e.getBoundingClientRect();const stamp=e.querySelector('.archive-stamp').getBoundingClientRect();return Math.abs((parent.left+parent.right-stamp.left-stamp.right)/2)<1;});assert.ok(centered,'Archive hors du centre de son diagramme');
+ await p.goto(base+'/presentation/assets/illustrations/neon-city.svg');assert.ok(await p.locator('[data-sector] text').evaluate(e=>{const t=e.getBBox(),b=e.parentElement.querySelector('rect').getBBox();return t.x>b.x&&t.y>b.y&&t.x+t.width<b.x+b.width&&t.y+t.height<b.y+b.height;}));
  await p.goto(base+'/presentation/assets/diagrams/pipeline.svg');
  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('g[data-step]')].flatMap(step=>{const box=step.querySelector('rect').getBBox();return [...step.querySelectorAll('text')].filter(text=>{const bounds=text.getBBox();return bounds.x<box.x+12||bounds.x+bounds.width>box.x+box.width-12||bounds.y<box.y+12||bounds.y+bounds.height>box.y+box.height-12}).map(text=>text.textContent);})),[]);
  const animated=await b.newPage({viewport:{width:1366,height:768},reducedMotion:'no-preference'});animated.on('pageerror',e=>errors.push(e.message));await animated.goto(base+'/');await animated.evaluate(()=>document.fonts.ready);assert.equal(await animated.locator('.city').evaluate(e=>getComputedStyle(e).animationName),'city-drift');
@@ -100,7 +103,7 @@ await withServer(async base=>{
  assert.equal(await animated.locator('.experiment-intro').evaluate(e=>e.getAnimations().filter(a=>a.playState==='running').length),0);await animated.close();
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
  reports.push('17 slides sans débordement, vue S, deux résolutions, mouvement réduit, animation terminée, aucun asset externe ni erreur JS.');
- await post('/api/reset',{});await b.close();
+ await post('/api/reset',{});reports.push('JSON brut identique à la sortie API, code HTML avant/après affiché avant l’IA, JSON vide du parseur consultable après la comparaison.');await b.close();
 },{port:8011,isolated:true});
 writeFileSync(root+'/output/playwright/e2e-results.json',JSON.stringify({passed:true,checks:reports},null,2));
 console.log(reports.join('\n'));

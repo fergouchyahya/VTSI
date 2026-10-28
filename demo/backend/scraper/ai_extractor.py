@@ -28,10 +28,14 @@ def messages_for(text):
     ]
 
 
-async def extract(html):
+async def extract(html, on_chunk=None):
     text = clean(html)
     messages = messages_for(text)
-    raw = await llm.chat(messages, Extraction.model_json_schema())
+    raw = (
+        await llm.stream_chat(messages, Extraction.model_json_schema(), on_chunk)
+        if on_chunk is not None
+        else await llm.chat(messages, Extraction.model_json_schema())
+    )
     parsed = Extraction.model_validate_json(raw["message"]["content"])
     return parsed, dict(
         model=raw.get("model", llm.MODEL),

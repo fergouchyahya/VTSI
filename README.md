@@ -40,6 +40,7 @@ Un seul serveur sert API, cible, interface compilée et présentation. **Ctrl+C 
 | `make check` | Tests, PDF, validation des livrables, pages/taille, sources et synthèses synchronisées |
 | `make pdf` | Export Chromium avec styles Reveal.js, sans notes ; limite de taille contrôlée |
 | `make prepare-ai` | Véritable inférence locale avec délai long, capture et provenance actualisées |
+| `node scripts/check-live-ai.mjs` | Vérifie une véritable inférence progressive dans Chromium ; nécessite Ollama, peut prendre deux minutes, conserve la preuve JSON |
 | `make record-demo` | Cinq minutes de capture navigateur 1080p, Acte II explicitement enregistré ; MP4 via FFmpeg |
 | `make notes` | Régénère les six supports oraux depuis les scripts structurés |
 | `make synthesis` | Conversion déterministe Markdown vers MediaWiki |
@@ -49,9 +50,11 @@ Sans uv, setup utilise `python3 -m venv` et `pip --require-hashes` avec requirem
 
 ## Actes et clics
 
-1. Depuis l’archive, **Commencer l’expérience**, puis **Lancer le scraper classique** : cinq annonces exactes sur v1. Seuls précision, durée, validation et tableau sont affichés.
-2. **Changer la structure →**, puis **Tester les anciens sélecteurs** : aucune annonce sur v2. **Lancer l’IA locale**, ou annoncer **Mode secours**. Les deux résultats restent côte à côte, sur les cinq mêmes annonces.
+1. Depuis l’archive, **Commencer l’expérience**, puis **Lancer le scraper classique** : cinq annonces exactes sur v1. La sortie JSON réelle s’ouvre automatiquement ; **Tableaux et mesures** retrouve précision, durée, validation et tableau.
+2. **Changer la structure →** montre d’abord le HTML v1/v2 et explique le changement. **J’ai compris, tester →**, puis **Tester les anciens sélecteurs** : aucune annonce sur v2. **Lancer l’IA locale**, ou annoncer **Mode secours**. Les deux résultats restent côte à côte, sur les cinq mêmes annonces.
 3. **Réguler les accès →**, puis **Activer la protection**. Choisir un trafic dans **Trafic à tester** et cliquer **Lancer cet essai**. Lecteur, moniteur, rafale et faux positif sont mesurés séparément ; la politique temporaire est restaurée.
+
+**Sortie brute en direct** montre le JSON du parseur, les fragments réellement reçus d’Ollama ou les réponses HTTP du trafic. Le journal horodaté suit l’opération ; le verdict arrive après validation. **Tableaux et mesures** retrouve la vue synthétique, et **JSON brut ↗** relit la sortie de chaque extracteur après comparaison. Le texte partiel de l’IA peut être un JSON incomplet ; le secours est chargé en une fois, sans animation de génération.
 
 **Détails · source, réponse et mesures** expose la provenance et les données techniques. Le HTML et son iframe ne sont chargés qu’après ouverture de **Voir le HTML et la page source**. Les visites de cette source sont exclues des métriques d’un essai de trafic grâce à son identifiant propre. Le menu **Parcours** permet de revenir aux pages précédentes ; **Rapports** conserve l’historique cumulé des requêtes entre étapes. **Réinitialiser** ou **Commencer l’expérience** démarre une nouvelle session et efface cet historique.
 
@@ -59,15 +62,15 @@ Le dialogue et ses horaires sont dans [demo/scenario-script.md](demo/scenario-sc
 
 ## Modèle local et secours
 
-Copier `.env.example` en `.env` si nécessaire. Configuration par défaut : `qwen2.5-coder:3b-instruct`, Ollama sur 127.0.0.1:11434, délai direct 65 s. Les modèles trouvés lors de l’inspection sont consignés dans [exports/verification.md](exports/verification.md). Aucun modèle n’est téléchargé automatiquement ; `ollama list` permet de choisir un modèle déjà disponible et OLLAMA_MODEL de le configurer.
+Copier `.env.example` en `.env` si nécessaire. Configuration par défaut : `qwen2.5-coder:3b-instruct`, Ollama sur 127.0.0.1:11434, délai direct 120 s. Les modèles trouvés lors de l’inspection sont consignés dans [exports/verification.md](exports/verification.md). Aucun modèle n’est téléchargé automatiquement ; `ollama list` permet de choisir un modèle déjà disponible et OLLAMA_MODEL de le configurer.
 
-`make prepare-ai` tolère 240 s et conserve exclusivement une vraie réponse dans `demo/backend/fixtures/recorded-llm.json`. Cette capture comprend entrée, prompt, réponse, modèle, empreintes et durée. Le secours vérifie l’entrée actuelle et réévalue la sortie ; il affiche **MODE SECOURS : EXÉCUTION ENREGISTRÉE**. Sans modèle ni capture compatible, l’interface annonce une impossibilité, sans extraction fabriquée. Les deux méthodes traitent les cinq mêmes annonces. La capture locale actuelle a retrouvé **5/5 annonces exactes en 78 343 ms** ; ce résultat ponctuel ne prédit pas le prochain essai. Le direct est limité à 65 s et peut dépasser ce délai selon la charge. Pour découvrir rapidement la démo, utiliser le mode secours annoncé. L’historique des mesures figure dans [le rapport de vérification](exports/verification.md).
+`make prepare-ai` tolère 240 s et conserve exclusivement une vraie réponse dans `demo/backend/fixtures/recorded-llm.json`. Cette capture comprend entrée, prompt, réponse, modèle, empreintes et durée. Le secours vérifie l’entrée actuelle et réévalue la sortie ; il affiche **MODE SECOURS : EXÉCUTION ENREGISTRÉE**. Sans modèle ni capture compatible, l’interface annonce une impossibilité, sans extraction fabriquée. Les deux méthodes traitent les cinq mêmes annonces. La capture locale actuelle a retrouvé **5/5 annonces exactes en 78 343 ms** ; ce résultat ponctuel ne prédit pas le prochain essai. Une nouvelle exécution directe avec flux réel a retrouvé **5/5 en 86 041 ms** ; 322 fragments ont été conservés et leur arrivée partielle observée dans Chromium. Le direct est limité à 120 s par défaut et peut expirer selon la charge. Pour découvrir rapidement la démo, utiliser le mode secours annoncé. L’historique des mesures figure dans [le rapport de vérification](exports/verification.md).
 
 ## Architecture et limites
 
 FastAPI/Pydantic/httpx, Beautiful Soup, SQLite ; frontend Vite/TypeScript sans framework ; Reveal.js et polices locales. Les deux balisages utilisent la même fixture. Le modèle reçoit le texte nettoyé et un schéma, jamais la vérité terrain ; il ne choisit aucune URL et n’a aucun outil. Validation structurelle et exactitude sont séparées.
 
-Gatekeeper est un **moteur à règles**, pas un modèle entraîné : fenêtre glissante de 2 s, seuil normal 5, agressif 1. Le score n’est pas une probabilité. X-Demo-Client et les intentions sont simulés. L’exception du moniteur ne prouve pas une identité. Les empreintes/IP sont seulement évoquées dans les schémas. Pas de collecte publique, proxy, évasion ou CAPTCHA.
+**Observer** journalise les dépassements mais sert toujours la page (HTTP 200). **Protéger** limite les accès au-delà du seuil (HTTP 429). Gatekeeper est un **moteur à règles**, pas un modèle entraîné : fenêtre glissante de 2 s, seuil normal 5, agressif 1. Le score n’est pas une probabilité. X-Demo-Client et les intentions sont simulés. L’exception du moniteur ne prouve pas une identité. Les empreintes/IP sont seulement évoquées dans les schémas. Pas de collecte publique, proxy, évasion ou CAPTCHA.
 
 Le service est destiné à un utilisateur local. Configuration et dernier essai en mémoire ; événements/runs SQLite de session. Le JSON des annonces utilise `montant` (entier). Le bouton d’entrée depuis l’archive prépare un état neuf ; `/control` permet de reprendre la séance. Réinitialiser une ancienne session après mise à jour du schéma, et exporter le rapport avant de quitter. Aucun benchmark des produits du panorama ni garantie générale de robustesse n’est avancé. Le détail est dans [notes/technical-deep-dive.md](notes/technical-deep-dive.md).
 
@@ -109,6 +112,8 @@ Pour examiner l’ancienne version sur une branche séparée, avec un arbre de t
 git switch -c inspect-baseline baseline-before-guided-ui
 make demo
 ```
+
+Le tag `guided-demo-v1` conserve la première interface guidée ; `live-output-v1` repère l’ajout des sorties en direct et des explications de code. Pour annuler uniquement cet ajout : `git revert live-output-v1`, puis `make demo`. Pour l’examiner sans changer de branche : `git show live-output-v1 --stat`.
 
 Pour revenir à la version guidée : `git switch guided-demo-redesign`, puis `make demo` pour recompiler. Pour annuler le commit de refonte en conservant l’historique : `git revert guided-demo-v1`, puis recompiler. `git status` permet de vérifier ses propres modifications avant de changer de version.
 
