@@ -1,0 +1,235 @@
+[
+  {
+    "number": 1,
+    "title": "Qui a les clés du Web ?",
+    "seconds": 50,
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "script": "Nous voulons récupérer les annonces d’un site. Le programme sait les lire aujourd’hui, mais la page peut changer demain. Le service peut aussi décider que nos requêtes deviennent trop nombreuses. Ce sont les deux problèmes qui vont guider notre présentation.\n\nTHE RUNNER désigne le collecteur. THE GATEKEEPER désigne la protection du site. Nous suivrons la même archive pendant trois expériences : extraction classique, adaptation au nouveau HTML, puis limitation du débit.\n\nNotre objectif est de comprendre où l’IA peut aider, comment vérifier son résultat et pourquoi elle ne décide pas des permissions. Commençons par distinguer les opérations souvent regroupées sous le mot scraping.",
+    "technical": "Accès HTTP, autorisation et réutilisation sont trois niveaux distincts. Un 200 décrit une réponse technique, pas une licence.",
+    "question": "Si le site est public, pourquoi limiter ? — Capacité, politique et droits peuvent limiter une lecture automatisée.",
+    "transition": "Introduire la différence entre parcourir des pages et en extraire des champs.",
+    "gesture": "Pointer les deux flèches ; pause de 3 secondes sur la question. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "title": "Explorer les pages, extraire les champs.",
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S03",
+      "S21"
+    ],
+    "script": "Un site peut publier des centaines de fiches. Avant de lire leur contenu, il faut savoir lesquelles visiter. C’est le rôle du crawling : partir d’une adresse, découvrir des liens, placer les prochaines pages dans une file et éviter les visites inutiles ou répétées. Une politique de collecte définit aussi le périmètre et le rythme.\n\nLe scraping répond à une autre question : une fois une fiche reçue, quels champs faut-il en tirer ? Dans notre exemple, nous voulons le titre, le secteur, le montant et la date d’un contrat. Le résultat est une ligne de données, pas une nouvelle adresse à visiter.\n\nLes deux opérations peuvent être réunies dans un même outil, comme Scrapy. Elles restent deux responsabilités : parcourir des pages et structurer leur information. Notre démonstration connaît déjà son adresse cible ; elle étudie surtout l’extraction et la décision d’accès. Nous ne prétendons donc pas mesurer un crawler à grande échelle.",
+    "technical": "Un crawler entretient une file de requêtes à visiter. Dans Scrapy, le scheduler planifie les requêtes, le downloader reçoit les pages et le spider retourne des éléments extraits ou de nouvelles requêtes. Cette architecture sépare parcours et extraction [S21]. Le graphe affiché est conceptuel : la démo utilise une URL locale fixe.",
+    "question": "Peut-on scraper sans crawler ? — Oui : si les pages sont connues, il suffit de les acquérir puis d’en extraire les champs.",
+    "transition": "Suivre maintenant une des fiches découvertes : comment la transformer en données ?",
+    "gesture": "Pointer la file et les liens à gauche, puis la fiche et ses champs à droite. Définir les deux verbes avant de nommer les outils.",
+    "number": 2,
+    "seconds": 80
+  },
+  {
+    "number": 3,
+    "title": "Du document aux données.",
+    "seconds": 70,
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S03",
+      "S04",
+      "S23"
+    ],
+    "script": "Suivons maintenant une fiche. Le programme envoie une requête HTTP et reçoit une réponse. Elle peut contenir du HTML ou directement des données si une API adaptée existe. Une API documentée est une option à examiner en premier.\n\nSi le contenu utile apparaît seulement après exécution de JavaScript, il peut être nécessaire de rendre la page dans un navigateur. Cette étape n’est pas systématique.\n\nEnsuite, l’extracteur retrouve les champs demandés et les transforme en données structurées. Ici, nous voulons un identifiant, un titre, un secteur, un montant et une date. Le dernier bloc vérifie que le résultat correspond au besoin.\n\nUne réponse reçue ne signifie donc pas une extraction réussie. Et un résultat non vide ne garantit pas son exactitude. Matthieu va situer les technologies qui interviennent dans cette chaîne.",
+    "technical": "Crawler : ordonnancement de visites. Renderer : exécution navigateur. Parser : arbre HTML. Extracteur : projection sur un schéma métier. RAG : recherche de contexte pour génération.",
+    "question": "Pourquoi ne pas utiliser une API ? — C’est une option prioritaire si elle existe et répond au besoin.",
+    "transition": "Passer la parole à Matthieu pour situer les outils par fonction.",
+    "gesture": "Suivre de gauche à droite ; définir crawling avant scraping. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "title": "Un outil pour chaque couche.",
+    "speaker": "Matthieu",
+    "sources": [
+      "S03",
+      "S04",
+      "S05",
+      "S10",
+      "S21",
+      "S22"
+    ],
+    "script": "Ces opérations expliquent pourquoi les technologies ne sont pas toutes des alternatives directes. HTTPX est un client HTTP : il envoie une requête et reçoit une réponse. Il ne comprend pas à lui seul ce qu’est le montant d’une annonce.\n\nBeautiful Soup analyse le HTML et permet de sélectionner ses éléments. Un sélecteur CSS désigne un élément par son type, sa classe ou d’autres propriétés. Scrapy organise la collecte de plusieurs pages et leur traitement. Playwright pilote un navigateur : il peut exécuter JavaScript et interagir avec une page lorsque son contenu l’exige.\n\nEnfin, Ollama exécute notre modèle local pour interpréter le texte. Des outils comme Crawl4AI proposent aussi une stratégie d’extraction LLM. Dans notre projet, nous combinons directement HTTPX, Beautiful Soup et Ollama ; Scrapy est présenté comme un acteur du paysage, pas comme une dépendance installée.\n\nLe choix commence donc par le besoin : obtenir la page, la rendre, parcourir des liens ou interpréter ses champs. Yahya, regardons maintenant la dépendance créée par un sélecteur.",
+    "technical": "HTTPX : acquisition de réponses HTTP [S22]. Beautiful Soup : arbre HTML et sélection [S03]. Scrapy : orchestration de visites et pipelines [S21]. Playwright : rendu et interaction navigateur [S04]. Ollama : inférence du modèle ; Crawl4AI expose une stratégie LLM facultative [S05, S10]. Un appel API JSON peut parfois fournir directement les champs.",
+    "question": "Faut-il toujours lancer un navigateur ? — Non. Le HTML reçu ou une API peut suffire ; un navigateur répond au besoin de rendu ou d’interaction.",
+    "transition": "Passer la parole à Yahya pour montrer la fragilité du contrat de sélecteurs.",
+    "gesture": "Lire chaque ligne comme une fonction suivie d’un exemple d’outil ; terminer sur les trois composants réellement utilisés dans la démo.",
+    "number": 4,
+    "seconds": 80
+  },
+  {
+    "number": 5,
+    "title": "Un changement de DOM suffit.",
+    "seconds": 65,
+    "speaker": "Yahya",
+    "sources": [
+      "S03"
+    ],
+    "script": "À gauche, notre annonce appartient à un élément article portant la classe listing. Le titre porte la classe title. Le scraper suit ces indications comme une adresse dans le document.\n\nÀ droite, les annonces sont identiques, mais le HTML utilise une section dispatch, un en-tête et une liste de définitions. Le chemin attendu n’existe plus. Notre sélection retourne donc une liste vide, alors que les annonces sont toujours publiées.\n\nCette fragilité concerne le sélecteur choisi. Un développeur pourrait le corriger, employer des attributs stables ou exploiter une API. Nous avons volontairement choisi un contrat cassant pour rendre le problème visible.\n\nLa question devient alors : peut-on retrouver le sens d’un champ sans connaître sa classe CSS ? Matthieu va expliquer le rôle précis du modèle.",
+    "technical": "Le sélecteur article.listing .title dépend de classes et du type de nœud. La fixture v2 garde les valeurs mais remplace ces marqueurs ; aucun changement des cinq enregistrements.",
+    "question": "La démonstration est-elle biaisée ? — Oui, le sélecteur cassant est intentionnel et annoncé ; ce n’est pas une comparaison avec les meilleurs extracteurs classiques.",
+    "transition": "Passer la parole à Matthieu pour expliquer ce que le sens apporte à l’extraction.",
+    "gesture": "Pointer listing et title, puis leur absence à droite. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 6,
+    "title": "L’IA déplace la dépendance.",
+    "seconds": 100,
+    "speaker": "Matthieu",
+    "sources": [
+      "S05",
+      "S10",
+      "S12",
+      "S13"
+    ],
+    "script": "Montant, rétribution et crédits proposés peuvent désigner la même information dans notre annonce. Le modèle peut associer ces expressions au champ montant fictif sans connaître une classe CSS précise. C’est ici que nous utilisons l’IA.\n\nLa dépendance change : elle porte moins sur un chemin structurel fixe, davantage sur le texte disponible, le contexte et les capacités du modèle. Celui-ci peut omettre une annonce, confondre deux montants ou inventer une valeur plausible. L’interprétation sémantique doit donc être évaluée.\n\nNous demandons un objet JSON conforme à un schéma : identifiant, titre, secteur, entier et date. Ollama permet de contraindre cette forme. Mais un entier conforme peut être faux ; la vérification des faits reste une étape distincte.\n\nNotre modèle reçoit les cinq mêmes annonces que le parser classique. Cette égalité rend les résultats plus faciles à comparer, sans constituer un benchmark représentatif de tous les sites.\n\nIl faut enfin distinguer extracteur et agent. Un agent peut observer un navigateur, décider d’une action et recommencer. Les travaux WorkArena étudient cette famille de tâches. Notre modèle reçoit seulement du texte, sans outil ni choix d’adresse. Il propose des champs ; le programme contrôle ensuite le résultat.",
+    "technical": "Extraction sémantique : projection du texte vers des champs. JSON Schema contraint la structure, pas la justesse. Le modèle ne reçoit pas RECORDS, utilisé seulement après inférence.",
+    "question": "Le JSON valide suffit-il ? — Non : valeurs fausses, doublons et omissions restent possibles.",
+    "transition": "Revenir à la chaîne complète plutôt qu’à la seule inférence.",
+    "gesture": "Pointer chaque synonyme puis la même clé JSON. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 7,
+    "title": "Le modèle n’est qu’une étape.",
+    "seconds": 95,
+    "speaker": "Matthieu",
+    "sources": [
+      "S04",
+      "S05",
+      "S10",
+      "S11"
+    ],
+    "script": "Le premier bloc acquiert une page autorisée. Son adresse est fixée sur la boucle locale ; le modèle ne peut pas la modifier. Le deuxième retire scripts, styles et éléments de navigation, puis borne le texte conservé. Ce nettoyage réduit le bruit, mais ne supprime pas une instruction hostile dans le contenu visible.\n\nLe troisième bloc réalise l’inférence. Le modèle reçoit le texte des cinq annonces et le schéma, jamais notre vérité terrain. Une consigne traite la page comme une donnée non fiable. Aucun outil de navigation ou d’exécution n’est exposé.\n\nLe quatrième bloc contrôle la forme avec Pydantic : champs, types, bornes et dates. Le cinquième compare chaque annonce aux données d’origine. Une omission, un doublon ou une valeur modifiée empêche un succès complet.\n\nCette séparation permet d’expliquer un échec : acquisition, délai, format ou contenu. Elle rend aussi possible une capture inspectable de l’entrée et de la réponse. Si nous utilisons cette capture en scène, nous l’annonçons comme une exécution enregistrée. La durée de lecture est séparée de la durée historique d’inférence.",
+    "technical": "Le texte est borné à 12 000 caractères et 5 annonces pour l’IA. Les schémas interdisent les champs supplémentaires et bornent les montants. La réponse brute contient les compteurs de tokens et les durées Ollama.",
+    "question": "Le nettoyage élimine-t-il les injections ? — Non ; les instructions dans le texte visible peuvent subsister. Le modèle n’a aucun outil.",
+    "transition": "Relier l’architecture à la finalité des usages.",
+    "gesture": "Suivre les cinq blocs ; insister sur la sortie du validateur. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 8,
+    "title": "Tous les bots ne se valent pas.",
+    "seconds": 65,
+    "speaker": "Matthieu",
+    "sources": [
+      "S01",
+      "S02",
+      "S14"
+    ],
+    "script": "Automatisé ne signifie pas malveillant. Indexation, accessibilité, tests et supervision peuvent être utiles au site et à ses utilisateurs. Le service peut souhaiter accueillir ces activités.\n\nLa zone intermédiaire dépend de la charge, des conditions d’usage et de la réutilisation. Une collecte utile peut devenir problématique si elle monopolise la capacité disponible. Une saturation ou une extraction interdite pose une autre question.\n\nUn nom de robot ou un navigateur complet ne tranche pas cette légitimité. robots.txt exprime une politique de collecte, sans authentifier le visiteur. Une visibilité publique ne règle pas les droits de réutilisation.\n\nDans notre laboratoire, l’intention est connue parce que nous écrivons les scénarios. Un service réel ne dispose pas directement de cette information. Yahya va maintenant présenter les indices observables.",
+    "technical": "L’étiquette de trafic décrit une intention fixée par le simulateur. Un User-Agent et X-Demo-Client sont déclaratifs ; leur confiance n’est acceptable que dans ce laboratoire.",
+    "question": "Le moniteur serait-il autorisé en production ? — Pas sur cette seule déclaration ; il faut vérifier identité et permission.",
+    "transition": "Passer la parole à Yahya pour les signaux de détection.",
+    "gesture": "Parcourir le spectre sans attribuer une intention au seul rythme. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 9,
+    "title": "Détecter, c’est croiser les indices.",
+    "seconds": 90,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S07",
+      "S08"
+    ],
+    "script": "Partons de la requête. Le premier indice est le rythme : combien de requêtes arrivent dans une fenêtre et à quels intervalles ? C’est ce que notre middleware mesure réellement. Une fréquence élevée peut menacer une capacité, mais un lecteur qui recharge une page peut aussi produire une rafale.\n\nLe parcours donne du contexte : quels chemins, dans quel ordre, avec quelle continuité de session ? Une régularité peut révéler une automatisation utile ; une irrégularité ne prouve pas l’humanité.\n\nDes solutions industrielles utilisent aussi des caractéristiques de navigateur et de réseau. Une empreinte décrit des propriétés techniques ; la réputation exploite des observations antérieures. Ces signaux peuvent être partagés ou imités, et leur collecte pose des questions de vie privée.\n\nCloudflare et AWS documentent plusieurs familles de signaux. Notre moteur ne les reproduit pas : les identités du simulateur sont des étiquettes déclaratives, sans fingerprint réel.\n\nNous devons donc connaître la provenance des observations et évaluer leurs erreurs. La décision d’accès reste une politique appliquée à des indices imparfaits.",
+    "technical": "La fréquence est calculée sur une fenêtre glissante monotone de 2 s. Aucun signal IP, TLS ou canvas n’est capturé. Les autres familles du diagramme sont conceptuelles.",
+    "question": "Pourquoi ne pas utiliser seulement une IP ? — Elle peut être partagée, changer et ne prouve pas une intention.",
+    "transition": "Faire suivre les signaux par les réponses possibles.",
+    "gesture": "Pointer les deux familles réellement observables puis les deux conceptuelles. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 10,
+    "title": "La réponse peut être graduée.",
+    "seconds": 85,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S08"
+    ],
+    "script": "Une fois un comportement observé, plusieurs réponses sont possibles. Autoriser accepte un accès jugé adapté. Observer permet de tester une règle avant de gêner les utilisateurs.\n\nLimiter protège une capacité. Notre serveur refuse temporairement l’excès avec HTTP 429 et indique un délai de réessai. Cela ne qualifie pas la personne de malveillante ; cela signifie que son budget de requêtes est dépassé.\n\nUne vérification peut aider à lever une ambiguïté, mais ajoute une friction et peut poser des problèmes d’accessibilité. Nous la présentons comme option conceptuelle, sans implémenter de challenge. Bloquer constitue une réponse plus contraignante à un risque jugé inacceptable.\n\nNotre mode observation signale les dépassements sans les refuser. Le seuil normal du laboratoire est cinq requêtes dans deux secondes. Cette valeur rend l’expérience lisible ; elle ne dimensionne pas un service réel. Nous montrerons ensuite comment une règle plus sévère peut gêner un lecteur légitime.",
+    "technical": "HTTP 429 signifie Too Many Requests. Retry-After renseigne un délai de réessai ; le client respectueux doit adapter son rythme. Les requêtes refusées restent dans la fenêtre du laboratoire.",
+    "question": "Pourquoi compter les requêtes bloquées ? — Pour continuer à observer une rafale ; cela influence la reprise et doit être explicité.",
+    "transition": "Relier le seuil aux erreurs de décision.",
+    "gesture": "Parcourir les cinq niveaux ; rappeler que challenge est conceptuel. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 11,
+    "title": "Un score n’est pas un verdict.",
+    "seconds": 90,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S07",
+      "S08"
+    ],
+    "script": "L’IA défensive peut apprendre des relations entre caractéristiques de requêtes et étiquettes de trafic. Cloudflare décrit une approche supervisée ; AWS propose une analyse apprise dans certaines protections ciblées. Ce rôle diffère du LLM qui extrait nos annonces.\n\nUn score doit être interprété selon sa définition. Notre score local est une formule à règles, sans entraînement et sans calibration probabiliste.\n\nLa matrice distingue quatre cas. Un abus limité est un vrai positif ; un abus autorisé est un faux négatif. Un accès légitime limité est un faux positif. Autoriser ce lecteur est le résultat souhaité dans l’autre catégorie. Le schéma est conceptuel, sans chiffres prétendument représentatifs.\n\nDéplacer le seuil modifie les erreurs acceptées. Une politique sévère peut gêner davantage de lecteurs utiles. Il faut donc mesurer ce coût sur une population réaliste.\n\nNous illustrons un seul faux positif potentiel : l’intention du lecteur est légitime par construction, mais son rythme dépasse le seuil agressif. C’est un exemple de compromis, pas une estimation de la précision industrielle.",
+    "technical": "Faux positif : accès légitime limité ; faux négatif : abus autorisé. Précision = VP/(VP+FP), rappel = VP/(VP+FN), dénominateurs à vérifier. Notre score = min(100, arrondi(50×compte/limite)), sans calibration.",
+    "question": "Le score local est-il du machine learning ? — Non. Aucun jeu d’entraînement ni modèle défensif appris n’est utilisé.",
+    "transition": "Passer la parole à Matthieu pour le panorama des solutions.",
+    "gesture": "Pointer la case faux positif ; tracer mentalement un déplacement de seuil. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 12,
+    "title": "Comparer des couches, pas des promesses.",
+    "seconds": 115,
+    "speaker": "Matthieu",
+    "sources": [
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09"
+    ],
+    "script": "Les lignes du tableau ne fournissent pas toutes la même fonction. Beautiful Soup parse un document ; Playwright rend et pilote un navigateur. Ils peuvent remplir leur rôle sans LLM. Il faut construire autour d’eux la collecte et la vérification métier.\n\nCrawl4AI rassemble collecte et extraction, dont une stratégie LLM facultative. Projet ouvert et service hébergé doivent être distingués. Firecrawl documente une extraction structurée et présente Agent comme successeur de l’endpoint Extract. La fonction documentée ne garantit pas une parité complète entre déploiements.\n\nLes dernières lignes concernent la défense. Cloudflare Bot Management combine heuristiques et apprentissage selon l’offre. AWS WAF Bot Control fournit règles et labels, avec des protections ciblées et une analyse ML optionnelle. CrowdSec distingue analyse de logs et composants appliquant les décisions.\n\nNous n’avons pas benchmarké ces produits. Nous n’annonçons donc ni meilleur taux, ni vitesse supérieure, ni prix comparable. Une documentation fournisseur décrit un périmètre ; l’efficacité indépendante demande d’autres preuves.\n\nLe choix commence par la couche manquante : acquisition, rendu, extraction ou protection. Ensuite viennent le déploiement, les données transmises, l’exploitation et le coût des erreurs. Notre panorama sert cette grille de décision, plutôt qu’un classement unique.",
+    "technical": "Les fonctions et périmètres diffèrent. Firecrawl annonce /agent comme successeur de /extract. Le moteur Anomaly Detection précis de Cloudflare est annoncé en dépréciation. Pas de prix ni de benchmark local de ces produits.",
+    "question": "Quel outil choisir ? — Définir d’abord la couche, le déploiement, les contraintes de données et les critères mesurables.",
+    "transition": "Annoncer le partage de la réflexion avec Yahya.",
+    "gesture": "Lire par couche, pas toutes les cellules ; aucun classement de vitesse. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 13,
+    "title": "Trois exigences à tenir ensemble.",
+    "seconds": 120,
+    "speaker": "Yahya / Matthieu",
+    "sources": [
+      "S01",
+      "S11",
+      "S12",
+      "S14",
+      "S15",
+      "S16"
+    ],
+    "script": "[Yahya, première minute] Nous devons tenir ensemble trois exigences. L’exactitude demande de contrôler ce qui a été extrait et ce qui a été oublié. La vie privée demande de limiter les signaux collectés, leur conservation et leur usage. L’accès utile demande de ne pas traiter tous les visiteurs atypiques comme des adversaires.\n\nCes objectifs peuvent entrer en tension. Ajouter des caractéristiques de navigateur peut enrichir une détection tout en augmentant la collecte. Durcir une règle peut réduire une charge tout en excluant un lecteur. Et confier le texte à un modèle peut introduire des erreurs ou une injection. Notre choix local réduit certaines conséquences, sans démontrer une protection universelle. Matthieu, comment poser la limite juridique ?\n\n[Matthieu, deuxième minute] Il faut séparer accès technique et droit de réutilisation. robots.txt n’est ni un dispositif d’authentification ni une licence générale. Les conditions du site, les droits sur les contenus et la situation concrète restent à examiner.\n\nPour des données personnelles, le RGPD impose notamment une finalité, une base légale et la minimisation. Le consentement n’est pas la seule base possible. La CNIL précise des garanties de moissonnage dans le contexte du développement d’IA. Les droits du producteur de base peuvent aussi concerner des extractions substantielles. Nous présentons ces principes, sans qualifier un cas litigieux. Ici, toutes les annonces sont fictives et aucune cible publique n’est interrogée.",
+    "technical": "Injection de prompt : la page mêle données et instructions adverses. RGPD art. 5 et 6 : principes et bases légales. CPI L342-1 : extraction/réutilisation substantielle, sans résumer toutes exceptions.",
+    "question": "Tout scraping est-il illégal ? — Aucune réponse universelle ; examiner finalité, données, droits, contrats et exceptions.",
+    "transition": "Matthieu conclut après la minute juridique partagée.",
+    "gesture": "Pointer les trois sommets ; handoff oral après une minute. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  },
+  {
+    "number": 14,
+    "title": "Pas de vainqueur définitif.",
+    "seconds": 95,
+    "speaker": "Matthieu",
+    "sources": [
+      "S02",
+      "S08",
+      "S12"
+    ],
+    "script": "L’intelligence extrait : elle peut rendre une collecte moins dépendante de certains détails du HTML, à condition de vérifier le résultat. La politique autorise : elle définit des droits, budgets et arbitrages que la compréhension du texte ne remplace pas.\n\nUne meilleure extraction ne supprime pas les limites d’accès. Une meilleure détection ne supprime pas les faux positifs. Les travaux sur les agents invitent justement à séparer réussite fonctionnelle et respect des politiques.\n\nLes perspectives sont concrètes : provenance des champs, corpus de test variés et identité de robot mieux vérifiée. AWS documente une authentification cryptographique de robots ; même une identité prouvée doit recevoir une permission adaptée.\n\nDans notre expérience, les deux extracteurs traitent les cinq mêmes annonces. Nous comparerons exactitude et délai, puis observerons les décisions du serveur. Ces résultats restent propres à notre petit corpus.\n\nPassons à la démonstration. Yahya opérera THE RUNNER ; je suivrai THE GATEKEEPER. Une archive, cinq annonces, trois épreuves : lire, s’adapter et réguler. Nous annonçons clairement le direct ou le secours enregistré pour tenir les cinq minutes.",
+    "technical": "ST-WebAgentBench distingue accomplissement et respect des politiques ; pas de taux transféré à notre expérience. WBA documentée par AWS relève de l’identité, pas d’une permission universelle.",
+    "question": "Que prouve l’expérience ? — Le fonctionnement de nos trois mécanismes locaux sur un corpus synthétique borné, pas une robustesse générale.",
+    "transition": "Ouvrir la console et lancer le dialogue minuté.",
+    "gesture": "Pointer extrait puis autorise ; ouvrir la démo seulement à la fin. Aucune animation manuelle nécessaire ; avancer une fois avec la flèche droite."
+  }
+]

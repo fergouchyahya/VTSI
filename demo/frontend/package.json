@@ -1,0 +1,1 @@
+{"name":"@bebop/console","version":"1.0.0","private":true,"type":"module","scripts":{"build":"vite build --base=/ui-assets/","typecheck":"tsc --noEmit"}}

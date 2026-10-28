@@ -1,0 +1,165 @@
+[
+  {
+    "number": 1,
+    "title": "Qui a les clés du Web ?",
+    "seconds": 50,
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S02"
+    ]
+  },
+  {
+    "number": 2,
+    "title": "Explorer les pages, extraire les champs.",
+    "seconds": 80,
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S03",
+      "S21"
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Du document aux données.",
+    "seconds": 70,
+    "speaker": "Yahya",
+    "sources": [
+      "S01",
+      "S03",
+      "S04",
+      "S23"
+    ]
+  },
+  {
+    "number": 4,
+    "title": "Un outil pour chaque couche.",
+    "seconds": 80,
+    "speaker": "Matthieu",
+    "sources": [
+      "S03",
+      "S04",
+      "S05",
+      "S10",
+      "S21",
+      "S22"
+    ]
+  },
+  {
+    "number": 5,
+    "title": "Un changement de DOM suffit.",
+    "seconds": 65,
+    "speaker": "Yahya",
+    "sources": [
+      "S03"
+    ]
+  },
+  {
+    "number": 6,
+    "title": "L’IA déplace la dépendance.",
+    "seconds": 100,
+    "speaker": "Matthieu",
+    "sources": [
+      "S05",
+      "S10",
+      "S12",
+      "S13"
+    ]
+  },
+  {
+    "number": 7,
+    "title": "Le modèle n’est qu’une étape.",
+    "seconds": 95,
+    "speaker": "Matthieu",
+    "sources": [
+      "S04",
+      "S05",
+      "S10",
+      "S11"
+    ]
+  },
+  {
+    "number": 8,
+    "title": "Tous les bots ne se valent pas.",
+    "seconds": 65,
+    "speaker": "Matthieu",
+    "sources": [
+      "S01",
+      "S02",
+      "S14"
+    ]
+  },
+  {
+    "number": 9,
+    "title": "Détecter, c’est croiser les indices.",
+    "seconds": 90,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S07",
+      "S08"
+    ]
+  },
+  {
+    "number": 10,
+    "title": "La réponse peut être graduée.",
+    "seconds": 85,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S08"
+    ]
+  },
+  {
+    "number": 11,
+    "title": "Un score n’est pas un verdict.",
+    "seconds": 90,
+    "speaker": "Yahya",
+    "sources": [
+      "S02",
+      "S07",
+      "S08"
+    ]
+  },
+  {
+    "number": 12,
+    "title": "Comparer des couches, pas des promesses.",
+    "seconds": 115,
+    "speaker": "Matthieu",
+    "sources": [
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09"
+    ]
+  },
+  {
+    "number": 13,
+    "title": "Trois exigences à tenir ensemble.",
+    "seconds": 120,
+    "speaker": "Yahya / Matthieu",
+    "sources": [
+      "S01",
+      "S11",
+      "S12",
+      "S14",
+      "S15",
+      "S16"
+    ]
+  },
+  {
+    "number": 14,
+    "title": "Pas de vainqueur définitif.",
+    "seconds": 95,
+    "speaker": "Matthieu",
+    "sources": [
+      "S02",
+      "S08",
+      "S12"
+    ]
+  }
+]

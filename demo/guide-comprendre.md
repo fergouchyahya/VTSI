@@ -1,0 +1,75 @@
+# Comprendre le projet et essayer la démonstration
+
+## La question étudiée
+
+**Un scraper assisté par IA peut-il retrouver des informations lorsque la page change, et comment le site peut-il réguler ses accès sans gêner des lecteurs légitimes ?**
+
+Un scraper est un programme qui lit une page et transforme son contenu en champs : titre, secteur, montant, date. Ici, nous voulons collecter les annonces de NEON ARCHIVE. THE RUNNER désigne le programme de collecte ; THE GATEKEEPER désigne la règle de protection du serveur. Ce sont les deux points de vue du même cas.
+
+## Les trois observations recherchées
+
+| Expérience | Ce qui change | Ce que l’on observe | Ce que l’on peut conclure |
+|---|---|---|---|
+| I : lecture classique | Rien : le HTML est stable, la protection est désactivée | Les sélecteurs retrouvent 5 annonces exactes | Le programme fonctionne avec la structure pour laquelle il a été écrit. |
+| II : adaptation | Le balisage HTML change, les annonces restent les mêmes | L’ancien sélecteur retourne 0 annonce ; un LLM tente de retrouver les 5 mêmes annonces à partir de leur texte | Une extraction sémantique peut réussir sur cette mutation précise, avec un délai et une vérification indispensables. |
+| III : accès | Le site active une limite de débit | Un lecteur lent passe ; une rafale reçoit des 429 ; un seuil agressif gêne aussi un lecteur légitime | La politique d’accès protège une capacité mais peut produire des erreurs. |
+
+Nous ne démontrons pas que l’IA est toujours meilleure, ni qu’elle contourne une protection. Le sélecteur est volontairement fragile. Le petit échantillon ne mesure pas la robustesse générale. La défense emploie des règles, sans modèle appris.
+
+## Essayer, clic par clic
+
+Depuis le dossier `bebop-protocol`, lancer `make demo`, puis ouvrir **http://127.0.0.1:8000/control**. Garder ce terminal ouvert ; Ctrl+C arrête le serveur.
+
+### Acte I : comprendre le succès initial
+
+1. Cliquer **Réinitialiser**, puis **Acte I**.
+2. Cliquer **Lancer le scraper classique**.
+3. Observer **5/5** et le tableau : cinq annonces dont chacun des cinq champs correspond à la source.
+4. Regarder l’aperçu de l’archive et la trace HTTP. Le programme a réellement demandé une page au serveur.
+
+Le sélecteur cherche notamment `article.listing` et `.title`. Il connaît l’emplacement structurel du contenu, comme une adresse dans un document.
+
+### Acte II : comprendre ce qui casse et ce que l’IA apporte
+
+1. Cliquer **Acte II** : l’archive passe en structure v2 et les résultats précédents sont effacés.
+2. Cliquer **Tester les anciens sélecteurs**. Attendu : **0/5**. Les annonces sont encore publiées, mais leurs anciennes classes HTML ont disparu.
+3. Cliquer **Lancer l’IA locale** pour une nouvelle inférence Ollama. Le calcul peut prendre plusieurs dizaines de secondes. Attendre le résultat ou son délai maximal.
+4. Pour essayer rapidement la suite, choisir **Mode secours** : il relit une véritable inférence enregistrée, signalée par un bandeau. Ce clic ne lance pas une nouvelle inférence.
+5. Lire le résultat sur **les cinq mêmes annonces**, la durée et les erreurs éventuelles. Ouvrir **Source et réponse brutes** pour voir le texte fourni et la réponse.
+
+Le modèle doit comprendre que « rétribution » correspond au champ `montant_fictif`. Il reçoit le texte et le schéma, sans les réponses attendues. Le programme vérifie ensuite la forme du JSON et l’exactitude de ses valeurs. Cinq annonces exactes constituent un résultat sur cet échantillon ; ce n’est pas une garantie universelle.
+
+### Acte III : comprendre la décision du serveur
+
+1. Cliquer **Acte III**, puis **Activer la protection**.
+2. Cliquer **Lecteur ordinaire** : des requêtes espacées restent sous le seuil, elles reçoivent des **200**.
+3. Cliquer **Moniteur déclaré** : ce scénario représente un robot accepté par une convention du laboratoire. Son nom déclaré ne prouve pas une identité réelle.
+4. Cliquer **Scraper rapide** : neuf requêtes rapprochées traversent la même route ; les premières passent, puis le serveur répond **429**.
+5. Cliquer **Montrer un faux positif** : le seuil devient temporairement plus sévère et limite un lecteur légitime. La politique précédente est restaurée après le scénario.
+
+**200** : la page est servie. **429** : trop de requêtes selon la politique courante. **Faux positif** : un accès que l’on souhaite accepter est limité. L’aperçu émet aussi des requêtes, il peut donc contribuer au total du compteur.
+
+## Le rôle de chaque diapositive
+
+14 contenus, plus la couverture et deux pages de références. La diapositive 07 est l’ancienne 05 : le pipeline IA corrigé.
+
+| N° | Ce que l’on explique |
+|---|---|
+| 01 | L’objectif : extraire des annonces après un changement de page, puis comprendre les limites d’accès. |
+| 02 | Crawling : quelles pages visiter ? Scraping : quels champs extraire ? |
+| 03 | Requête HTTP, réponse HTML ou API, rendu éventuel, extraction et vérification. |
+| 04 | Les rôles de HTTPX, Beautiful Soup, Scrapy, Playwright et d’un extracteur LLM. |
+| 05 | Pourquoi un sélecteur dépendant des classes casse après mutation du HTML. |
+| 06 | Comment le modèle associe des libellés à des champs, avec un risque d’erreur. |
+| 07 | Acquisition, nettoyage, inférence, validation de forme et vérification des faits. |
+| 08 | Les usages utiles, ambigus et abusifs de l’automatisation. |
+| 09 | Les indices de détection ; seul le débit est réellement mesuré dans la démo. |
+| 10 | Autoriser, observer, limiter, vérifier ou bloquer. |
+| 11 | Les erreurs de décision, dont les faux positifs. |
+| 12 | Comparaison des produits selon leur couche et leur mode de déploiement. |
+| 13 | Exactitude, vie privée, accès et droits de réutilisation. |
+| 14 | Conclusion et lancement de la démonstration de cinq minutes. |
+
+Le choix initial de trois annonces IA limitait le temps d’inférence ; il a été remplacé par cinq pour les deux méthodes. Le modèle reçoit maintenant le même contenu et les mêmes champs que le parser. La capture livrée est une véritable inférence sur ces cinq annonces. Utiliser le secours annoncé lorsque le direct est trop lent pour la scène.
+
+Pour développer l’oral : [script complet](../notes/full-script.md). Pour le code : [dossier technique](../notes/technical-deep-dive.md).

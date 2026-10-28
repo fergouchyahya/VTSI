@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 460" role="img" aria-labelledby="pipeline-title">
+  <title id="pipeline-title">Les cinq étapes d’une extraction assistée par IA</title>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4" fill="none" stroke="#75d5d0"/></marker></defs>
+  <g font-family="Arial,sans-serif" fill="#d6dcf5">
+    <g data-step="1">
+      <rect x="16" y="65" width="244" height="270" fill="#191a28" stroke="#75d5d0" stroke-width="2"/>
+      <text x="36" y="108" font-size="24" fill="#75d5d0">01 / ACQUÉRIR</text>
+      <text x="36" y="169" font-size="32">HTTP /</text>
+      <text x="36" y="207" font-size="32">navigateur</text>
+      <text x="36" y="263" font-size="28">URL autorisée</text>
+    </g>
+    <path d="M265 210h14" stroke="#75d5d0" stroke-width="2" marker-end="url(#a)"/>
+    <g data-step="2">
+      <rect x="286" y="65" width="244" height="270" fill="#191a28" stroke="#a8b4d8" stroke-width="2"/>
+      <text x="306" y="108" font-size="24" fill="#a8b4d8">02 / RÉDUIRE</text>
+      <text x="306" y="189" font-size="32">Texte utile</text>
+      <text x="306" y="263" font-size="28">Contexte borné</text>
+    </g>
+    <path d="M535 210h14" stroke="#75d5d0" stroke-width="2" marker-end="url(#a)"/>
+    <g data-step="3">
+      <rect x="556" y="65" width="244" height="270" fill="#191a28" stroke="#b692e6" stroke-width="2"/>
+      <text x="576" y="108" font-size="24" fill="#b692e6">03 / INFÉRER</text>
+      <text x="576" y="189" font-size="32">LLM local</text>
+      <text x="576" y="263" font-size="28">Données</text>
+      <text x="576" y="297" font-size="28">≠ ordres</text>
+    </g>
+    <path d="M805 210h14" stroke="#75d5d0" stroke-width="2" marker-end="url(#a)"/>
+    <g data-step="4">
+      <rect x="826" y="65" width="244" height="270" fill="#191a28" stroke="#f0c36a" stroke-width="2"/>
+      <text x="846" y="108" font-size="24" fill="#f0c36a">04 / VALIDER</text>
+      <text x="846" y="169" font-size="32">JSON</text>
+      <text x="846" y="207" font-size="32">Schema</text>
+      <text x="846" y="263" font-size="28">Types +</text>
+      <text x="846" y="297" font-size="28">contraintes</text>
+    </g>
+    <path d="M1075 210h14" stroke="#75d5d0" stroke-width="2" marker-end="url(#a)"/>
+    <g data-step="5">
+      <rect x="1096" y="65" width="244" height="270" fill="#191a28" stroke="#9fd47a" stroke-width="2"/>
+      <text x="1116" y="108" font-size="24" fill="#9fd47a">05 / ÉVALUER</text>
+      <text x="1116" y="189" font-size="32">Vérité terrain</text>
+      <text x="1116" y="263" font-size="28">Exact</text>
+      <text x="1116" y="297" font-size="28">≠ conforme</text>
+    </g>
+    <path d="M678 350v28H36" stroke="#b692e6" fill="none"/>
+    <text x="45" y="423" font-size="27" fill="#b692e6">Le modèle extrait. Il ne choisit ni cible, ni permission.</text>
+  </g>
+</svg>

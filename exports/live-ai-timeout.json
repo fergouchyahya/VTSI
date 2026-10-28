@@ -1,0 +1,17 @@
+{
+  "method": "ai",
+  "mode": "direct",
+  "layout": "v2",
+  "synthetic": true,
+  "success": false,
+  "schema_valid": false,
+  "errors": [
+    "Extraction indisponible ou invalide : délai du modèle ou de la cible dépassé"
+  ],
+  "records": [],
+  "expected": 3,
+  "extracted": 0,
+  "correct": 0,
+  "accuracy": 0,
+  "duration_ms": 65929
+}

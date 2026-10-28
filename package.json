@@ -1,0 +1,29 @@
+{
+  "name": "bebop-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "demo/frontend"
+  ],
+  "scripts": {
+    "build": "npm run build -w demo/frontend",
+    "typecheck": "npm run typecheck -w demo/frontend",
+    "test:e2e": "node scripts/e2e.mjs",
+    "pdf": "node scripts/export-pdf.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bebas-neue": "5.2.7",
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/silkscreen": "5.2.5",
+    "reveal.js": "5.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.7"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
