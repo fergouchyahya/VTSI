@@ -11,6 +11,11 @@ by_speaker = {"Yahya": [], "Matthieu": []}
 for slide in scripts:
     number = slide["number"]
     seconds = slide["seconds"]
+    advance = (
+        "Passer à la slide suivante après la trace ; quitter la slide interrompt sa lecture."
+        if number == 2
+        else "Avancer une fois avec la flèche droite ; aucune animation manuelle obligatoire."
+    )
     block = f"""## {number:02}. {slide["title"]}
 
 **Intervenant : {slide["speaker"]}. Durée : {seconds // 60}:{seconds % 60:02}. Sources : {", ".join(slide["sources"])}.**
@@ -25,7 +30,7 @@ for slide in scripts:
 
 ### Gestes et déclenchements
 
-{slide["gesture"]} Avancer une fois avec la flèche droite ; aucune animation manuelle obligatoire.
+{slide["gesture"]} {advance}
 
 ### Explication technique et nuances
 
@@ -71,7 +76,7 @@ for slide in scripts:
     + "</body></html>"
 )
 lines = [
-    "# Répétition et conduite — maximum 30 minutes",
+    "# Répétition et conduite — déroulé prévu de 30 minutes",
     "",
     "| Contenu | Durée | Fin cumulée | Intervenant |",
     "|---|---:|---:|---|",
@@ -86,6 +91,8 @@ for slide in scripts:
 lines += [
     "",
     "**Total : 20:00 ; Yahya 9:50, Matthieu 10:10.** Démo 20:00–25:00, questions 25:00–30:00. La diapositive 13 est partagée une minute chacun. Titre et références n’ajoutent pas de discours.",
+    "",
+    "Le complément de consignes annonce 30–40 minutes selon la séance, sans ventilation. Le plan ci-dessus suppose que démo et questions font partie du créneau ; confirmer cette répartition pour le 2 novembre. Inclure les transitions et la trace animée dans la répétition réelle.",
     "",
     "Le choix de 14 contenus a été demandé pour ajouter les bases. Le cours suggère environ 10–12 transparents ; les deux ajouts remplacent du temps pris ailleurs et ne prolongent pas l’oral.",
     "",

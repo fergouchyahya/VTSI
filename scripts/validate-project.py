@@ -57,6 +57,9 @@ sections = html.select(".slides>section")
 contents = html.select('section[data-kind="content"]')
 assert len(contents) == 14 and len(sections) == 17
 assert sum(int(s["data-seconds"]) for s in contents) == 1200
+assert "02 NOVEMBRE 2026" in html.select_one(".title-meta").get_text()
+trace = html.select_one('section[data-number="2"] .crawl-trace')
+assert trace and len(trace.select("[data-record-id]")) == 2
 assert len(list((ROOT / "presentation/assets/diagrams").glob("*.svg"))) >= 3
 for slide in contents:
     assert slide.select_one("aside.notes").get_text(strip=True)
@@ -116,6 +119,12 @@ wiki = (ROOT / "synthesis/synthesis.mediawiki").read_text()
 assert "= THE BEBOP PROTOCOL" in wiki and "== Résumé ==" in wiki
 assert not re.search(r"^#{1,3} ", wiki, re.M)
 assert all(f"'''{source}'''" in wiki for source in ids)
+for address in [
+    "Yahya.Fergouch@etu.univ-grenoble-alpes.fr",
+    "Matthieu.Muller@etu.univ-grenoble-alpes.fr",
+]:
+    assert address in synthesis and address in wiki, f"Contact absent : {address}"
+assert "TODO auteurs" not in synthesis and "TODO auteurs" not in wiki
 recording = ROOT / "demo/backend/fixtures/recorded-llm.json"
 if recording.exists():
     capture = json.loads(recording.read_text())
@@ -145,6 +154,10 @@ assert all(float(p.mediabox.width) > float(p.mediabox.height) for p in reader.pa
 assert all((p.extract_text() or "").strip() for p in reader.pages)
 assert not any("Texte intégral" in (p.extract_text() or "") for p in reader.pages)
 assert not any("Parcours ☰" in (p.extract_text() or "") for p in reader.pages)
+pdf_text = "\n".join(p.extract_text() or "" for p in reader.pages)
+assert "02 NOVEMBRE 2026" in pdf_text
+assert "Balise météo" in (reader.pages[2].extract_text() or "")
+assert "Rejouer" not in (reader.pages[2].extract_text() or "")
 # Vérifie aussi les sources, notes et réponses brutes livrées ; l’historique Git reste intact.
 removed_term = re.compile(r"\bfic(?:tifs?|tives?)\b|\bmontant_fic(?:tif)\b", re.I)
 for directory, folders, filenames in os.walk(ROOT):

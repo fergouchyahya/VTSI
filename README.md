@@ -6,6 +6,21 @@ Une présentation Reveal.js et un laboratoire local racontent le même dossier :
 
 Pour comprendre l’objectif, ce que les expériences permettent de conclure, les clics à essayer et le rôle de chaque slide : [guide de compréhension](demo/guide-comprendre.md).
 
+## Équipe — préparer le 2 novembre 2026
+
+Yahya et Matthieu : commencer par la [checklist complète avant séance](notes/before-session-2026-11-02.md).
+
+| À faire | Documents et résultat attendu |
+|---|---|
+| Lire chacun sa partie | [Script de Yahya](notes/yahya.md) et [script de Matthieu](notes/matthieu.md) ; préparer les transitions |
+| Comprendre ensemble la démo | [Guide](demo/guide-comprendre.md), [scénario](demo/scenario-script.md), [secours](demo/backup-rehearsal.md) et [questions](notes/qa-prep.md) |
+| Répéter à deux | [Conducteur](notes/rehearsal.md) : 20 min d’exposé + 5 min de démo + 5 min de questions ; confirmer le découpage du créneau de 30–40 min |
+| Valider avant envoi | Relire la [synthèse](synthesis/synthesis.md) et le [PDF final](exports/presentation.pdf), vérifier les contacts et les sources ; lancer `make check` |
+| Envoyer avant la séance | **[Synthèse MediaWiki](synthesis/synthesis.mediawiki)** et **[présentation PDF < 2 Mo](exports/presentation.pdf)** aux **enseignants et camarades**, via le canal du cours |
+| Publier et garder le secours | Publier ou vérifier la synthèse sur Wiki AIR ; garder le PDF et la [vidéo de secours](exports/demo-backup.mp4) en local |
+
+Le [guide avant séance](notes/before-session-2026-11-02.md#4-quoi-envoyer-avant-la-séance) contient un message d’envoi prêt à copier. L’heure limite, le canal et les destinataires exacts restent à confirmer ; aucun envoi de fichiers ni aucune publication Wiki AIR n’a été effectué par ce dépôt. Suivre et cocher les tâches dans les [issue de préparation #1](https://github.com/fergouchyahya/VTSI/issues/1).
+
 ## Démarrage
 
 Prérequis : Linux, Node ≥22.12, npm, Python ≥3.12 et son module venv. Chromium est utilisé pour tests/PDF ; FFmpeg est facultatif pour le MP4. Ollama et un modèle local sont facultatifs pour I/III et pour le secours authentique de II.
@@ -86,6 +101,7 @@ Les 14 contenus incluent deux ajouts demandés : « Explorer les pages, extraire
 
 ## Oral et documents
 
+- Séance : **2 novembre 2026**. Les courriels des deux auteurs figurent dans les synthèses.
 - Présentation **20:00**, Yahya **9:50**, Matthieu **10:10** (slide 13 partagée), démo **5:00**, questions **5:00**.
 - [notes/yahya.md](notes/yahya.md), [notes/matthieu.md](notes/matthieu.md), [notes/rehearsal.md](notes/rehearsal.md) et [notes/qa-prep.md](notes/qa-prep.md).
 - [research/source-registry.csv](research/source-registry.csv) : 23 sources avec dates connues et limites ; claims.md relie les affirmations aux preuves. État de l’art, comparaison, droit, bibliographie annotée et BibTeX fournis.
@@ -110,7 +126,7 @@ Pour tester un autre port, les exports réutilisent 8000 ou lancent un serveur t
 
 ## Versions et retour arrière
 
-Dépôt Git local dans `bebop-protocol`, branche livrée `guided-demo-redesign`. Le commit `26e4761`, tagué `baseline-before-guided-ui`, contient le projet avant refonte, y compris les PDF, vidéo et anciennes preuves IA. Les anciennes mesures JSON à trois annonces sont conservées dans ce tag, hors des livrables actuels. Aucun distant n’est configuré.
+Dépôt Git local dans `bebop-protocol`, branche livrée `guided-demo-redesign`. Le commit `26e4761`, tagué `baseline-before-guided-ui`, contient le projet avant refonte, y compris les PDF, vidéo et anciennes preuves IA. Les anciennes mesures JSON à trois annonces sont conservées dans ce tag, hors des livrables actuels. Distant `origin` : `git@github.com:fergouchyahya/VTSI.git` ([GitHub](https://github.com/fergouchyahya/VTSI)).
 
 Pour examiner l’ancienne version sur une branche séparée, avec un arbre de travail propre :
 
@@ -127,7 +143,15 @@ Les dépendances, fichiers `.env`, caches et bases de session ne sont pas versio
 
 ## Checklist avant dépôt
 
-- [ ] **TODO auteurs : renseigner vos coordonnées et courriels réels** dans la dernière section des deux synthèses (éditer Markdown, puis `make synthesis`). Ils n’ont pas été fournis.
+- [x] Courriels réels de Yahya FERGOUCH et Matthieu MULLER intégrés et date corrigée au 2 novembre 2026.
 - [ ] Faire une répétition humaine à deux au chronomètre, avec projecteur et secours ; aucun test automatique ne remplace cette répétition.
-- [ ] Publier la synthèse sur Wiki AIR et remettre le PDF selon les modalités du cours. Aucune publication ni aucun envoi n’a été effectué automatiquement.
+- [ ] Envoyer **synthesis/synthesis.mediawiki** et **exports/presentation.pdf** (<2 Mo) **aux enseignants et aux camarades avant la séance du 2 novembre**. Publier aussi la synthèse sur Wiki AIR conformément au PDF de cours. Aucune publication ni aucun envoi n’a été effectué automatiquement.
 - [ ] Exécuter `bash scripts/check-submission.sh`, vérifier les artefacts et lire exports/verification.md.
+
+Préparation précise : [quoi lire, répéter, valider et envoyer](notes/before-session-2026-11-02.md).
+
+### Animation crawling et scraping
+
+Après `make demo`, ouvrir **http://127.0.0.1:8000/presentation/#/2** (contenu 02). **Lancer** déroule sept étapes ; **Pause**, **Étape suivante** et **Rejouer** permettent de commenter à son rythme. En mouvement réduit, la lecture automatique est désactivée : utiliser les étapes manuelles. Quitter la slide arrête la lecture.
+
+Une file d’URL et un ensemble de visites parcourent trois pages HTML en mémoire. Les liens sont dédoublonnés ; les sélecteurs `h2` et `.amount` produisent deux lignes, avec code surligné et source affichée. Cette trace pédagogique ne fait aucune requête réseau et ne fournit pas de benchmark. Le PDF conserve le graphe final et les deux résultats ; les boutons n’y figurent pas. Le script oral reste dans le créneau existant de 1:20.

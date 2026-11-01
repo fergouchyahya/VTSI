@@ -2,6 +2,13 @@
 
 **Auteurs :** Yahya FERGOUCH et Matthieu MULLER. **Affiliation :** Polytech Grenoble, INFO5, Veille Technologique.
 
+**Présentation :** 2 novembre 2026.
+
+**Courriels :**
+
+- Yahya FERGOUCH : Yahya.Fergouch@etu.univ-grenoble-alpes.fr
+- Matthieu MULLER : Matthieu.Muller@etu.univ-grenoble-alpes.fr
+
 ## Résumé
 
 Le scraping assisté par intelligence artificielle déplace l’extraction de données depuis des sélecteurs structurels vers une interprétation du contenu. Cette souplesse introduit toutefois des coûts de calcul, des erreurs sémantiques et des risques d’injection. Nous distinguons acquisition, extraction, validation et autorisation, puis confrontons ces étapes à une défense graduée contre les automatismes abusifs. Un laboratoire local, NEON ARCHIVE, conserve les mêmes annonces synthétiques pendant trois actes : lecture classique, mutation du document et limitation du débit. L’expérience illustre des mécanismes observables sans prétendre mesurer les solutions industrielles. L’analyse compare les couches du marché et examine fiabilité, faux positifs, protection des données et droits de réutilisation.
@@ -102,7 +109,3 @@ La provenance champ par champ, la mesure du coût de calcul et l’identité vé
 - **S21** — Scrapy developers. [Architecture overview](https://docs.scrapy.org/en/latest/topics/architecture.html). Scrapy Documentation, s.d. Consulté le 28/10/2026. File de requêtes, scheduler, downloader, spider et séparation crawling/extraction. Limite : Architecture officielle ; Scrapy expliqué mais non installé dans la démo.
 - **S22** — Encode / HTTPX contributors. [QuickStart — HTTPX](https://www.python-httpx.org/quickstart/). HTTPX Documentation, s.d. Consulté le 28/10/2026. Client HTTP, requêtes, réponses HTML et JSON. Limite : Documentation officielle ; pas de benchmark de débit.
 - **S23** — MDN contributors. [Overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview). MDN Web Docs, s.d. Consulté le 28/10/2026. Échange requête/réponse entre client et serveur. Limite : Guide technique ; aucune nouvelle fonction de crawler supposée.
-
-## Informations de dépôt à compléter
-
-**TODO auteurs :** ajouter les coordonnées et courriels de Yahya FERGOUCH et Matthieu MULLER avant dépôt sur Wiki AIR. Ils n’ont pas été fournis et aucune adresse n’est inventée.

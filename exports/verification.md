@@ -1,5 +1,7 @@
 # Rapport de vérification — 28 octobre 2026
 
+**Complément du 31 octobre :** les courriels ont été fournis et intégrés, la date corrigée au 2 novembre et le contenu 02 enrichi d’une trace animée. Les mesures ci-dessous décrivent la livraison du 28 octobre ; voir la [vérification actualisée avant séance](verification-before-session-2026-11-02.md) et la [checklist de préparation](../notes/before-session-2026-11-02.md) pour l’état courant.
+
 ## Résultat livré
 
 Le parcours principal suit accueil en attente → présentation → NEON ARCHIVE → expérience, dans le même onglet. Les transitions restent manuelles. Les trois expériences partagent une navigation Précédent/Suivant et un choix direct d’étape ; une seule vue est montée. L’étape II ouvre d’abord une explication avec les vrais HTML avant/après, le code Python du parseur et le texte nettoyé envoyé au modèle. Les deux résultats d’extraction restent visibles ensemble dans la vue tableaux de comparaison. Une seconde vue affiche les sorties brutes réelles de chaque expérience, avec journal horodaté ; les fragments Ollama arrivent progressivement et les verdicts sont différés jusqu’à validation. La protection expose uniquement les mesures du trafic sélectionné.

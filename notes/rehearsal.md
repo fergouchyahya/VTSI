@@ -1,4 +1,4 @@
-# Répétition et conduite — maximum 30 minutes
+# Répétition et conduite — déroulé prévu de 30 minutes
 
 | Contenu | Durée | Fin cumulée | Intervenant |
 |---|---:|---:|---|
@@ -18,6 +18,8 @@
 | 14 Pas de vainqueur définitif. | 1:35 | 20:00 | Matthieu |
 
 **Total : 20:00 ; Yahya 9:50, Matthieu 10:10.** Démo 20:00–25:00, questions 25:00–30:00. La diapositive 13 est partagée une minute chacun. Titre et références n’ajoutent pas de discours.
+
+Le complément de consignes annonce 30–40 minutes selon la séance, sans ventilation. Le plan ci-dessus suppose que démo et questions font partie du créneau ; confirmer cette répartition pour le 2 novembre. Inclure les transitions et la trace animée dans la répétition réelle.
 
 Le choix de 14 contenus a été demandé pour ajouter les bases. Le cours suggère environ 10–12 transparents ; les deux ajouts remplacent du temps pris ailleurs et ne prolongent pas l’oral.
 

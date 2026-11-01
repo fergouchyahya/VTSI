@@ -36,11 +36,11 @@ Si le site est public, pourquoi limiter ? — Capacité, politique et droits peu
 
 ### Script intégral
 
-Un site peut publier des centaines de fiches. Avant de lire leur contenu, il faut savoir lesquelles visiter. C’est le rôle du crawling : partir d’une adresse, découvrir des liens, placer les prochaines pages dans une file et éviter les visites inutiles ou répétées. Une politique de collecte définit aussi le périmètre et le rythme.
+Un site peut publier des centaines de fiches. Le crawling commence par une adresse : regardez la file d’URL et le code surligné. Nous visitons l’index, découvrons trois liens, puis gardons seulement deux adresses distinctes. Le doublon ne crée pas une troisième fiche à visiter. La première adresse sort de la file et sa page devient la page en lecture.
 
-Le scraping répond à une autre question : une fois une fiche reçue, quels champs faut-il en tirer ? Dans notre exemple, nous voulons le titre, le secteur, le montant et la date d’un contrat. Le résultat est une ligne de données, pas une nouvelle adresse à visiter.
+Le scraping commence lorsque cette fiche est disponible. Les sélecteurs h2 et .amount lisent le titre et le montant dans le HTML. Ces valeurs deviennent une ligne du tableau. Nous visitons ensuite la seconde fiche et ajoutons sa ligne : trois pages ont été visitées, mais seulement deux fiches ont produit des données. Parcourir les liens et extraire les champs sont donc deux responsabilités différentes.
 
-Les deux opérations peuvent être réunies dans un même outil, comme Scrapy. Elles restent deux responsabilités : parcourir des pages et structurer leur information. Notre démonstration connaît déjà son adresse cible ; elle étudie surtout l’extraction et la décision d’accès. Nous ne prétendons donc pas mesurer un crawler à grande échelle.
+Cette trace exécute un mini-site en mémoire, sans requête réseau. Elle explique les étapes ; elle ne mesure pas notre laboratoire principal, qui connaît déjà son adresse cible. Des outils comme Scrapy peuvent réunir ces responsabilités, tout en conservant une politique de périmètre et de rythme.
 
 ### Transition
 
@@ -48,11 +48,11 @@ Suivre maintenant une des fiches découvertes : comment la transformer en donné
 
 ### Gestes et déclenchements
 
-Pointer la file et les liens à gauche, puis la fiche et ses champs à droite. Définir les deux verbes avant de nommer les outils. Avancer une fois avec la flèche droite ; aucune animation manuelle obligatoire.
+Lancer la trace sur la diapositive 02, puis commenter la file, le lien dupliqué écarté, les pages visitées et les deux lignes extraites. Utiliser Étape suivante pour ralentir, Pause pour arrêter ou Rejouer pour recommencer. En mouvement réduit, utiliser les étapes manuelles. La flèche droite quitte la slide et interrompt la lecture. Passer à la slide suivante après la trace ; quitter la slide interrompt sa lecture.
 
 ### Explication technique et nuances
 
-Un crawler entretient une file de requêtes à visiter. Dans Scrapy, le scheduler planifie les requêtes, le downloader reçoit les pages et le spider retourne des éléments extraits ou de nouvelles requêtes. Cette architecture sépare parcours et extraction [S21]. Le graphe affiché est conceptuel : la démo utilise une URL locale fixe.
+Le JavaScript manipule réellement une file, un ensemble de visites et trois pages HTML en mémoire. DOMParser lit le HTML, les liens sont dédoublonnés, puis h2 et .amount produisent les deux lignes. Aucun appel réseau ni mesure de performance n’est simulé. Dans Scrapy, le scheduler, le downloader et le spider organisent ces responsabilités [S21]. L’export PDF montre le graphe entièrement visité et les deux résultats, sans commandes interactives.
 
 ### Question probable
 

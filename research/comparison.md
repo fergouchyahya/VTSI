@@ -12,7 +12,7 @@ Fonctions documentées au 28/10/2026, **aucun benchmark comparatif exécuté**. 
 | Cloudflare Bot Management | Gestion des bots au réseau | Heuristiques et ML supervisé | Service propriétaire, fonctions selon plan | Score bot ne prouve pas malveillance ; pas testé | S07 |
 | AWS WAF Bot Control | Groupe de règles géré WAF | ML optionnel au niveau Targeted | Service managé AWS, tarification distincte à consulter | Configuration et version conditionnent les fonctions | S08 |
 | CrowdSec Security Engine | Analyse de logs et remédiation | Scénarios de détection ; pas de LLM supposé | Moteur ouvert, services et offres complémentaires | Besoin d’un composant de remédiation | S09 |
-| Notre laboratoire | Extracteur + middleware | Ollama pour extraction seulement | Boucle locale, calcul et modèles préinstallés | 5 annonces, IA sur 3 ; règles simplifiées | Code et capture locale |
+| Notre laboratoire | Extracteur + middleware | Ollama pour extraction seulement | Boucle locale, calcul et modèles préinstallés | 5 mêmes annonces pour les deux extracteurs ; règles simplifiées | Code et capture locale |
 
 ## Choisir selon le besoin
 
